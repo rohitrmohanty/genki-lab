@@ -1,0 +1,212 @@
+{
+  "nodes": [
+    {
+      "id": "t-polite",
+      "title": "The first five minutes",
+      "jp": "あいさつ",
+      "requires": ["hiragana-basic"],
+      "genki": "Genki I: Greetings and Useful Expressions (Lesson 0 and each lesson's Useful Expressions).",
+      "why": "A few fixed phrases cover most polite contact: arriving, thanking, apologising, getting attention and leaving.",
+      "proof": "Say aloud, from memory: すみません, ありがとうございます, お願いします, ごめんなさい, いただきます, ごちそうさまでした and いってきます / ただいま.",
+      "trip": "Entering shops, boarding trains, eating, and leaving.",
+      "mistake": {
+        "title": "One word for everything: すみません",
+        "why": "すみません covers 'excuse me', 'sorry' and 'thanks (for the trouble)'. That is useful, but learners also use ごめん, which is casual, with strangers.",
+        "fix": "Use すみません to get attention or apologise to strangers, and ありがとうございます to thank. Keep ごめん for friends.",
+        "proof": "Choose the right phrase in 10 mini-scenes (bumped into someone, got served, got directions, etc.)."
+      }
+    },
+    {
+      "id": "t-numbers",
+      "title": "Numbers and prices",
+      "jp": "数字と値段",
+      "requires": ["g2-shopping"],
+      "genki": "Genki I: Numbers (Lesson 0 and Lesson 1), prices in Lesson 2, counting in Lesson 5. Workbook: number and price exercises.",
+      "why": "You will hear prices in every shop, restaurant and ticket machine, and you need them quickly.",
+      "proof": "Say 10 random prices up to 10,000 yen aloud in under 30 seconds. Then read 10 prices from a supermarket flyer in Japanese.",
+      "trip": "いくらですか, 〜円です, and reading price tags.",
+      "mistake": {
+        "title": "Irregular hundreds and thousands",
+        "why": "300 is さんびゃく, 600 is ろっぴゃく, 800 is はっぴゃく, 3,000 is さんぜん and 8,000 is はっせん. 10,000 is いちまん, and Japanese counts in tens of thousands, not thousands.",
+        "fix": "Drill the irregular ones, and count in 万 for large amounts (100,000 is じゅうまん).",
+        "proof": "Say 300, 600, 800, 3000, 8000, 10000 and 150000 correctly, then hear them back with eyes closed and write the numbers."
+      }
+    },
+    {
+      "id": "t-time",
+      "title": "Time, days and dates",
+      "jp": "時間と日付",
+      "requires": ["g3-making-a-date", "t-numbers"],
+      "genki": "Genki I: Time in Lesson 1, days and time references in Lesson 3, dates in the vocabulary. Workbook: time and date exercises.",
+      "why": "Opening hours, train times, check-in and bookings all depend on it.",
+      "proof": "Say the time for 10 random clock faces. Say today's date and the day of the week. Read an opening-hours sign aloud.",
+      "trip": "何時からですか, 何時までですか, 〜時に出発します.",
+      "mistake": {
+        "title": "Irregular hours: 4, 7 and 9 o'clock",
+        "why": "4時 is よじ (not よんじ), 7時 is しちじ and 9時 is くじ. Learners use the number reading.",
+        "fix": "Memorise the three exceptions as a block: よじ, しちじ, くじ.",
+        "proof": "Read 4:00, 7:00 and 9:00 aloud in a random list of 12 times, with no errors."
+      }
+    },
+    {
+      "id": "t-order",
+      "title": "Ordering food and drink",
+      "jp": "注文する",
+      "requires": ["g2-shopping", "t-numbers"],
+      "genki": "Genki I: ordering in Lesson 2, counting in Lesson 5. Workbook: shopping and restaurant dialogues.",
+      "why": "Three meals a day for two weeks means you will order dozens of times. A good ordering routine saves effort every time.",
+      "proof": "Role-play a full order: get attention, ask for the menu, order 2 items with counts (ひとつ, ふたつ), ask for water, and ask for the bill (お会計お願いします).",
+      "trip": "Restaurants, izakaya, cafes and ticket machines.",
+      "mistake": {
+        "title": "Saying 'I want' to staff",
+        "why": "〜がほしいです is too direct for ordering. Staff expect ください or お願いします, or the dish name with にします.",
+        "fix": "Use これをください, ラーメンをお願いします, or ラーメンにします (I'll have the ramen).",
+        "proof": "Order three different items using all three patterns."
+      }
+    },
+    {
+      "id": "t-diet",
+      "title": "Food needs and allergies (if relevant)",
+      "jp": "食べられない物",
+      "requires": ["g3-making-a-date", "t-order"],
+      "genki": "Beyond Genki I: built from L3 verbs (食べません) and L4 あります/ありません. Workbook: reuse L3 and L4 patterns.",
+      "why": "If you avoid anything for health, religious or personal reasons, short fixed sentences are far safer than improvising. Skip this node if you do not need it.",
+      "proof": "Write down your own 2 to 3 sentences, for example 肉を食べません and 〜アレルギーがあります. Have them checked by a teacher or a native speaker, and keep them in your phone.",
+      "trip": "Asking whether a dish contains something, and explaining what you cannot eat.",
+      "mistake": {
+        "title": "Hidden ingredients",
+        "why": "Saying you do not eat meat often does not cover fish stock (だし) or pork fat in soups and sauces. The listener may not read it as including them.",
+        "fix": "Name each thing you avoid, and say 魚も食べません if it applies. Show a written card as well as saying it.",
+        "proof": "Have a native speaker or teacher check your card and confirm that it covers what you need."
+      }
+    },
+    {
+      "id": "t-shop",
+      "title": "Shopping and asking for things",
+      "jp": "買い物",
+      "requires": ["g6-roberts-day", "t-numbers"],
+      "genki": "Genki I: Lesson 2 (shopping) and Lesson 6 (requests and permission). Workbook: L2 and L6 dialogues.",
+      "why": "Combining これ, ください, 〜てもいいですか and 〜ありますか covers most shop exchanges.",
+      "proof": "Role-play: ask if they have a size, ask to try or look at something, ask the price, and say whether you will buy it.",
+      "trip": "見てもいいですか, 〜はありますか, もう少し安いのはありますか, これをください.",
+      "mistake": {
+        "title": "いいです can mean yes or no",
+        "why": "When staff ask 袋は要りますか, an answer of いいです can mean 'no thanks' or 'fine'. Learners get stuck on which one it is.",
+        "fix": "Be explicit: お願いします (yes please) or 大丈夫です / いりません (no thanks), and add a nod or head shake.",
+        "proof": "Answer five 'do you need X' questions with unambiguous replies."
+      }
+    },
+    {
+      "id": "t-directions",
+      "title": "Directions and where is it?",
+      "jp": "道を聞く",
+      "requires": ["g4-first-date"],
+      "genki": "Genki I: Lesson 2 (ここ/そこ/あそこ/どこ), Lesson 4 (location words). Beyond the book: まっすぐ, 曲がる, 角, 〜目.",
+      "why": "Asking is easy. Understanding the answer is the hard part, because it comes fast and in chunks.",
+      "proof": "Ask where a place is, then follow a recorded direction (look up a Japanese 'giving directions' listening clip) and draw the route.",
+      "trip": "〜はどこにありますか, 〜に行きたいんですが, and following まっすぐ行って、右です.",
+      "mistake": {
+        "title": "Asking well but not parsing the answer",
+        "why": "People answer with several chunks (まっすぐ, 右, 左, 角, 〜目, 信号) and then the question is over.",
+        "fix": "Learn the five or six answer chunks before the trip. Show a map on your phone, and ask もう一度お願いします.",
+        "proof": "Listen to three direction clips and draw the routes with no replays."
+      }
+    },
+    {
+      "id": "t-transport",
+      "title": "Trains, tickets and transport",
+      "jp": "電車に乗る",
+      "requires": ["g10-winter", "t-time"],
+      "genki": "Genki I: Lesson 10 (means of transport, time required). Beyond the book: 〜行き, 乗り換え, 番線, 切符, ICカード.",
+      "why": "You will use trains and buses daily. Ticket machines, platform signs and announcements all use fixed patterns.",
+      "proof": "Read the platform info for a real route (use a route planner): line, direction (〜行き), platform number, time and fare, and explain aloud how you will get there.",
+      "trip": "〜まで行きますか, 何番線ですか, 乗り換えはどこですか.",
+      "mistake": {
+        "title": "Confusing 行き and 行く",
+        "why": "〜行き on a sign means 'bound for', which is the destination of the train. It does not mean 'go'.",
+        "fix": "Read 東京行き as 'for Tokyo'. Always check the 行き name against your direction.",
+        "proof": "Choose the right train from five signs with different 〜行き names."
+      }
+    },
+    {
+      "id": "t-hotel",
+      "title": "Hotels and bookings",
+      "jp": "ホテル・予約",
+      "requires": ["g7-family", "g10-winter"],
+      "genki": "Genki I: Lesson 7 (〜ている) and Lesson 10 (reservations). Workbook: L10 reservation dialogue.",
+      "why": "Check-in, check-out and luggage are scripted, and you can handle them with a few patterns.",
+      "proof": "Role-play check-in: say your name and that you have a booking (予約しています), ask about breakfast and check-out time, and ask them to keep your bags (荷物を預かってください).",
+      "trip": "予約しています, 朝ごはんは何時からですか, チェックアウトは何時ですか.",
+      "mistake": {
+        "title": "予約します vs 予約しています",
+        "why": "予約します means 'I will book'. When you arrive, you already have a booking, so you say 予約しています.",
+        "fix": "At the desk, use 予約しています plus your name. To make a new booking, use 予約をお願いします.",
+        "proof": "Say both sentences in the right contexts, and explain the difference in your own words."
+      }
+    },
+    {
+      "id": "t-repair",
+      "title": "When you do not understand",
+      "jp": "聞き返す",
+      "requires": ["g6-roberts-day"],
+      "genki": "Genki I: Lesson 6 (〜てください) and Useful Expressions. Workbook: classroom expressions.",
+      "why": "Understanding fails often at first. A small set of repair phrases keeps conversations going instead of ending.",
+      "proof": "Memorise and say aloud: もう一度お願いします, ゆっくりお願いします, 書いてください, 日本語が少しわかります, 英語はわかりますか, 〜は日本語で何ですか.",
+      "trip": "Every conversation where you lose the thread.",
+      "mistake": {
+        "title": "Saying はい when you did not understand",
+        "why": "はい also signals 'I'm listening', and staff may take it as agreement. You can end up agreeing to something you did not understand.",
+        "fix": "If unsure, say すみません、もう一度お願いします rather than はい.",
+        "proof": "Practise with a recording, and use the repair phrase at least three times without saying はい first."
+      }
+    },
+    {
+      "id": "t-chat",
+      "title": "Small talk and who you are",
+      "jp": "自己紹介と雑談",
+      "requires": ["g11-after-vacation"],
+      "genki": "Genki I: Lesson 1 (introductions), Lesson 5 (likes), Lesson 11 (hometowns, experiences). Workbook: L11 dialogues.",
+      "why": "Hosts, hostel mates and bar staff will chat. Having a short script ready makes it easy to join in and keep going.",
+      "proof": "Prepare answers for the 8 most common questions (where are you from, how long are you staying, where have you been, what do you like). Say them aloud twice, then ask three questions back.",
+      "trip": "日本は初めてです, 〜から来ました, 〜が好きです, 〜に行ったことがあります.",
+      "mistake": {
+        "title": "Repeating あなたは and not asking back",
+        "why": "Answering and then going quiet ends the chat. Repeating あなたは sounds stiff.",
+        "fix": "Ask back with 〜さんは？ using their name, or just 〜は？. Prepare two follow-up questions.",
+        "proof": "Hold a two-minute chat with a tutor, a language partner or a recording, asking at least three questions back."
+      }
+    },
+    {
+      "id": "t-help",
+      "title": "Illness and emergencies",
+      "jp": "病気・助けて",
+      "requires": ["g12-feeling-ill"],
+      "genki": "Genki I: Lesson 12 (symptoms, advice, obligations) and Useful Expressions for health. Workbook: L12.",
+      "why": "You hope not to need this, but it is the one set of phrases where being slow costs you the most.",
+      "proof": "Say aloud: 具合が悪いです, 〜が痛いです, 薬がほしいです, 病院はどこですか, 助けてください. Know the numbers: 110 for police, 119 for ambulance and fire.",
+      "trip": "Pharmacy (薬局), doctor, lost items, or a real emergency.",
+      "mistake": {
+        "title": "Describing symptoms vaguely",
+        "why": "Saying only 'I feel bad' leaves staff guessing. Naming the body part and the symptom gets you help faster.",
+        "fix": "Learn the main body parts (頭, お腹, のど) and 痛い, 熱があります, 気持ちが悪いです.",
+        "proof": "Describe five different symptoms with the right body part."
+      }
+    },
+    {
+      "id": "t-family",
+      "title": "Family group and the baby",
+      "jp": "家族で旅行",
+      "requires": ["t-order", "g6-roberts-day"],
+      "genki": "Beyond Genki I, built from L6 (〜てもいいですか, 〜てください) and counting people (L7).",
+      "why": "You will likely be the one talking for everyone: tables for five or six, a stroller, a baby, and parents who tire quickly. A handful of set phrases makes that much easier.",
+      "proof": "Say aloud: 五人です, 六人です, ベビーカーで入ってもいいですか, 子ども用のいすはありますか, 授乳室はどこですか, おむつを替えたいんですが, お湯をください, 席を変えてもいいですか.",
+      "trip": "Restaurants that need a table for a large group, trains with a stroller, shops and sights with a baby, and asking for seats or a rest for older parents.",
+      "mistake": {
+        "title": "Guessing that a restaurant has a space for you",
+        "why": "Many small places have few seats, and a group of five or six with a stroller may not fit. Staff will say so quickly, and you may not catch it.",
+        "fix": "Ask first: 五人ですが、大丈夫ですか. Learn to hear 満席 (full) and いっぱいです, and have a second option ready.",
+        "proof": "Role-play being turned away and asking another place, without switching to English."
+      }
+    }
+  ]
+}

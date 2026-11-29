@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12141c">
+<title>The Road to Japan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23e2492f'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='white'%3E道%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #12141c;
+    --panel: #1b1e29;
+    --panel-2: #232736;
+    --line: #2f3447;
+    --text: #ece7dc;
+    --muted: #9a9cab;
+    --accent: #e2492f;
+    --accent-soft: rgba(226, 73, 47, .16);
+    --gold: #d9a441;
+    --gold-soft: rgba(217, 164, 65, .16);
+    --ok: #7fb685;
+    --serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+    --sans: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  body.mistakes {
+    --accent: #d9a441;
+    --accent-soft: rgba(217, 164, 65, .16);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 var(--sans);
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 80px; }
+
+  header.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  h1 { font: 600 28px/1.15 var(--serif); margin: 0 0 4px; letter-spacing: .01em; }
+  .sub { color: var(--muted); margin: 0; font-size: 14px; }
+  .seal {
+    flex: none; width: 44px; height: 44px; border-radius: 8px; background: var(--accent);
+    display: grid; place-items: center; font: 700 24px var(--serif); color: #fff;
+  }
+
+  .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin-bottom: 18px; }
+  .seg button { background: none; border: 0; padding: 7px 16px; border-radius: 999px; color: var(--muted); font-size: 14px; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  body.mistakes .seg button.on { color: #1a1405; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font: 600 16px var(--sans); margin: 0 0 6px; }
+  .small { font-size: 13px; color: var(--muted); }
+
+  .bar { height: 8px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width .3s; }
+
+  .trip-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .days { font: 600 34px/1 var(--serif); color: var(--accent); }
+  input[type=date] {
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; color: var(--text);
+    padding: 8px 10px; font: inherit; color-scheme: dark;
+  }
+
+  .branches { display: grid; gap: 12px; }
+  .branch {
+    display: block; text-align: left; width: 100%; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 14px; padding: 16px; text-decoration: none;
+  }
+  .branch:active, .branch:hover { border-color: var(--accent); }
+  .branch .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .branch .name { font: 600 18px var(--serif); }
+  .branch .jp { color: var(--accent); font: 500 15px var(--serif); }
+  .branch p { margin: 4px 0 12px; font-size: 14px; color: var(--muted); }
+  .branch .count { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  .back { display: block; margin-bottom: 12px; color: var(--muted); text-decoration: none; font-size: 14px; }
+  .back:hover { color: var(--text); }
+  .bhead h1 { margin-bottom: 6px; }
+  .bhead .jp { color: var(--accent); }
+  .why { font-size: 14px; color: var(--muted); margin: 8px 0 16px; }
+
+  .tier { position: relative; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); padding-bottom: 22px; }
+  .tier:not(:last-child)::after {
+    content: ""; position: absolute; left: 50%; bottom: 0; width: 2px; height: 22px; background: var(--line);
+  }
+  .node {
+    text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; position: relative; min-height: 76px; display: block; width: 100%;
+  }
+  .node .j { font: 500 12px var(--serif); color: var(--muted); display: block; margin-bottom: 2px; }
+  .node .t { font-weight: 600; font-size: 15px; line-height: 1.3; display: block; padding-right: 26px; }
+  .node .chip { position: absolute; top: 12px; right: 12px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); }
+  .node.available { border-color: var(--accent); }
+  .node.available .chip { border-color: var(--accent); }
+  .node.locked { opacity: .55; }
+  .node.done { background: var(--accent-soft); border-color: var(--accent); }
+  .node.done .chip { background: var(--accent); border-color: var(--accent); }
+  .node.done .chip::after { content: "✓"; color: #fff; font-size: 12px; display: block; text-align: center; line-height: 16px; }
+  body.mistakes .node.done .chip::after { color: #1a1405; }
+  .node .glyphs { display: block; font: 500 13px var(--serif); color: var(--muted); margin-top: 4px; letter-spacing: .08em; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; z-index: 10; }
+  .overlay.open { display: block; }
+  .sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto; z-index: 11;
+    background: var(--panel); border-top: 2px solid var(--accent); border-radius: 18px 18px 0 0;
+    padding: 18px 18px calc(24px + env(safe-area-inset-bottom)); display: none;
+    max-width: 760px; margin: 0 auto;
+  }
+  .sheet.open { display: block; }
+  .sheet h3 { font: 600 22px/1.2 var(--serif); margin: 0 0 2px; padding-right: 36px; }
+  .sheet .jp { color: var(--accent); font: 500 14px var(--serif); margin-bottom: 4px; }
+  .sheet .glyphs { font: 500 22px var(--serif); letter-spacing: .12em; margin: 6px 0 4px; }
+  .sheet .x { position: absolute; top: 12px; right: 14px; background: var(--panel-2); border: 0; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; }
+  .sheet h4 { margin: 16px 0 3px; font: 600 12px var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+  .sheet p { margin: 0; font-size: 15px; }
+  .sheet .ref { font-size: 13px; color: var(--muted); }
+  .reqs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .req { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 13px; }
+  .req.ok { border-color: var(--ok); color: var(--ok); }
+  .lockmsg { background: var(--panel-2); border-radius: 8px; padding: 8px 10px; font-size: 13px; color: var(--muted); margin-top: 12px; }
+  .act {
+    margin-top: 18px; width: 100%; padding: 13px; border-radius: 10px; border: 0;
+    background: var(--accent); color: #fff; font-weight: 600; font-size: 16px;
+  }
+  body.mistakes .act { color: #1a1405; }
+  .act.undo { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); }
+
+  footer { margin-top: 30px; }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+  textarea {
+    width: 100%; height: 110px; margin: 10px 0 8px; background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; font: 12px/1.4 ui-monospace, monospace; padding: 8px;
+  }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tools button { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font-size: 13px; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .err { color: #ff8a7a; padding: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="small">Loading…</p></div>
+<div class="overlay" id="overlay"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- storage (falls back to memory if localStorage is blocked) ----------
+  var KEY = "roadToJapan.v1";
+  var mem = null;
+  function load() {
+    try { var s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) { if (mem) return mem; }
+    return mem || { done: {}, fixed: {}, trip: "" };
+  }
+  function save(st) {
+    mem = st;
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+  }
+  var state = load();
+  state.done = state.done || {}; state.fixed = state.fixed || {}; state.trip = state.trip || "";
+
+  // ---------- data ----------
+  var manifest, branches = [], nodeById = {}, branchOf = {};
+  var app = document.getElementById("app");
+  var sheet = document.getElementById("sheet");
+  var overlay = document.getElementById("overlay");
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function loadAll() {
+    return fetch("skills.json").then(function (r) { return r.json(); }).then(function (m) {
+      manifest = m;
+      return Promise.all(m.branches.map(function (b) {
+        return fetch(b.file).then(function (r) { return r.json(); }).then(function (d) {
+          b.nodes = d.nodes;
+          d.nodes.forEach(function (n) { nodeById[n.id] = n; branchOf[n.id] = b; });
+          return b;
+        });
+      }));
+    }).then(function (bs) {
+      branches = bs;
+      branches.forEach(function (b) {
+        var depth = {};
+        function dep(n, seen) {
+          if (depth[n.id] != null) return depth[n.id];
+          if (seen[n.id]) return 0;
+          seen[n.id] = true;
+          var d = 0;
+          (n.requires || []).forEach(function (rid) {
+            var r = nodeById[rid];
+            if (r && branchOf[rid] === b) d = Math.max(d, dep(r, seen) + 1);
+          });
+          depth[n.id] = d; return d;
+        }
+        b.nodes.forEach(function (n) { n.tier = dep(n, {}); });
+      });
+    });
+  }
+
+  // ---------- helpers ----------
+  var mistakes = function () { return document.body.classList.contains("mistakes"); };
+  function isDone(id) { return mistakes() ? !!state.fixed[id] : !!state.done[id]; }
+  function unlocked(n) {
+    return (n.requires || []).every(function (rid) { return !nodeById[rid] || state.done[rid]; });
+  }
+  function missing(n) {
+    return (n.requires || []).filter(function (rid) { return nodeById[rid] && !state.done[rid]; });
+  }
+  function branchCount(b) {
+    var d = 0;
+    b.nodes.forEach(function (n) { if (isDone(n.id)) d++; });
+    return { done: d, total: b.nodes.length };
+  }
+  function pct(a, b) { return b ? Math.round((a / b) * 100) : 0; }
+
+  // ---------- routing ----------
+  // #  home, #grammar  branch, #mistakes  home in mistakes view, #grammar-mistakes  branch in mistakes view
+  function route() {
+    var h = decodeURIComponent(location.hash.replace(/^#/, ""));
+    var m = /-?mistakes$/.test(h);
+    var id = h.replace(/-?mistakes$/, "");
+    document.body.classList.toggle("mistakes", m);
+    closeSheet();
+    var b = branches.filter(function (x) { return x.id === id; })[0];
+    if (b) renderBranch(b); else renderHome();
+    window.scrollTo(0, 0);
+  }
+  function go(id) {
+    var h = (id || "") + (mistakes() ? (id ? "-mistakes" : "mistakes") : "");
+    if (("#" + h) === location.hash || (!h && !location.hash)) route(); else location.hash = h;
+  }
+  function currentBranchId() {
+    return decodeURIComponent(location.hash.replace(/^#/, "")).replace(/-?mistakes$/, "");
+  }
+
+  function segHtml() {
+    var m = mistakes();
+    return '<div class="seg" role="tablist">' +
+      '<button data-view="learn" class="' + (m ? "" : "on") + '">Learn</button>' +
+      '<button data-view="mistakes" class="' + (m ? "on" : "") + '">Common mistakes</button></div>';
+  }
+
+  // ---------- home ----------
+  function daysLeft() {
+    if (!state.trip) return null;
+    var t = new Date(state.trip + "T00:00:00"), now = new Date();
+    now.setHours(0, 0, 0, 0);
+    return Math.round((t - now) / 86400000);
+  }
+  function paceText() {
+    var left = (branchOf["g1-new-friends"] ? branchOf["g1-new-friends"].nodes : []).filter(function (n) { return !state.done[n.id]; }).length;
+    var d = daysLeft();
+    if (d == null) return "Set your trip date to see a pace for the lessons.";
+    if (d < 0) return "Your trip date has passed. Pick a new one.";
+    if (left === 0) return "All 12 Genki I lessons ticked. Use the rest of the time on the trip and ears branches.";
+    var weeks = Math.max(1, Math.floor(d / 7) - 4);
+    var per = weeks / left;
+    var txt = per >= 1 ? (per.toFixed(1).replace(/\.0$/, "") + " weeks per lesson") : ("under a week per lesson");
+    return left + " lessons left and about " + weeks + " weeks to finish them, keeping 4 weeks spare for review: " + txt + ".";
+  }
+
+  function renderHome() {
+    var m = mistakes();
+    var total = 0, done = 0;
+    branches.forEach(function (b) { var c = branchCount(b); total += c.total; done += c.done; });
+    var dl = daysLeft();
+
+    var h = '<header class="top"><div><h1>' + esc(manifest.meta.title) + '</h1><p class="sub">' +
+      esc(manifest.meta.subtitle) + '</p></div><div class="seal" aria-hidden="true">道</div></header>' + segHtml();
+
+    h += '<div class="card"><div class="trip-row"><div><h2>Trip countdown</h2>' +
+      '<div class="days">' + (dl == null ? "–" : (dl >= 0 ? dl : 0)) + '<span class="small"> days</span></div></div>' +
+      '<label class="small">Trip starts<br><input type="date" id="tripdate" value="' + esc(state.trip) + '"></label></div>' +
+      '<p class="small" style="margin:10px 0 0">' + esc(paceText()) + '</p></div>';
+
+    h += '<div class="card"><h2>' + (m ? "Mistakes fixed" : "Overall progress") + '</h2>' +
+      '<div class="bar"><i style="width:' + pct(done, total) + '%"></i></div>' +
+      '<div class="count small" style="margin-top:6px">' + done + ' of ' + total + ' nodes ' + (m ? "fixed" : "done") + '</div></div>';
+
+    h += '<div class="branches">';
+    branches.forEach(function (b) {
+      var c = branchCount(b);
+      h += '<a class="branch" href="#' + b.id + (m ? "-mistakes" : "") + '">' +
+        '<div class="row"><span class="name">' + esc(b.title) + '</span><span class="jp">' + esc(b.jp) + '</span></div>' +
+        '<p>' + esc(b.desc) + '</p>' +
+        '<div class="bar"><i style="width:' + pct(c.done, c.total) + '%"></i></div>' +
+        '<div class="count">' + c.done + ' / ' + c.total + (m ? " fixed" : " done") + '</div></a>';
+    });
+    h += '</div>';
+
+    h += '<footer><details><summary>Backup and reset</summary>' +
+      '<p class="note">Your ticks are saved in this browser only. Copy the backup text to keep it, or paste it here on another device and press Load.</p>' +
+      '<textarea id="backup" spellcheck="false"></textarea>' +
+      '<div class="tools"><button id="b-export">Show backup</button><button id="b-copy">Copy</button><button id="b-import">Load</button><button id="b-reset">Reset all</button></div>' +
+      '<p class="note">' + esc(manifest.meta.genkiNote) + '</p></details></footer>';
+
+    app.innerHTML = h;
+    wireCommon();
+
+    var td = document.getElementById("tripdate");
+    td.addEventListener("change", function () { state.trip = td.value; save(state); renderHome(); });
+
+    var ta = document.getElementById("backup");
+    document.getElementById("b-export").onclick = function () { ta.value = JSON.stringify(state); };
+    document.getElementById("b-copy").onclick = function () {
+      ta.value = JSON.stringify(state); ta.select();
+      try { navigator.clipboard.writeText(ta.value); } catch (e) { document.execCommand("copy"); }
+    };
+    document.getElementById("b-import").onclick = function () {
+      try {
+        var s = JSON.parse(ta.value);
+        if (!s || typeof s !== "object") throw 0;
+        state = { done: s.done || {}, fixed: s.fixed || {}, trip: s.trip || "" };
+        save(state); renderHome();
+      } catch (e) { alert("That doesn't look like a backup."); }
+    };
+    document.getElementById("b-reset").onclick = function () {
+      if (confirm("Clear all ticks and the trip date on this device?")) {
+        state = { done: {}, fixed: {}, trip: "" }; save(state); renderHome();
+      }
+    };
+  }
+
+  // ---------- branch ----------
+  function renderBranch(b) {
+    var m = mistakes();
+    var c = branchCount(b);
+    var h = '<a class="back" href="#' + (m ? "mistakes" : "") + '">← All branches</a>' + segHtml() +
+      '<div class="bhead"><h1>' + esc(b.title) + ' <span class="jp">' + esc(b.jp) + '</span></h1>' +
+      '<div class="bar"><i style="width:' + pct(c.done, c.total) + '%"></i></div>' +
+      '<div class="count small" style="margin-top:6px">' + c.done + ' / ' + c.total + (m ? " fixed" : " done") + '</div>' +
+      '<p class="why">' + esc(b.why) + '</p></div>';
+
+    var tiers = [];
+    b.nodes.forEach(function (n) { (tiers[n.tier] = tiers[n.tier] || []).push(n); });
+    tiers.forEach(function (row) {
+      if (!row) return;
+      h += '<div class="tier">';
+      row.forEach(function (n) {
+        var cls = "node " + (isDone(n.id) ? "done" : (unlocked(n) ? "available" : "locked"));
+        var title = m ? n.mistake.title : n.title;
+        h += '<button class="' + cls + '" data-node="' + esc(n.id) + '">' +
+          '<span class="j">' + esc(m ? n.title : n.jp) + '</span>' +
+          '<span class="t">' + esc(title) + '</span><span class="chip"></span>' +
+          (!m && n.glyphs ? '<span class="glyphs">' + esc(n.glyphs) + '</span>' : '') + '</button>';
+      });
+      h += '</div>';
+    });
+
+    app.innerHTML = h;
+    wireCommon();
+    Array.prototype.forEach.call(app.querySelectorAll("[data-node]"), function (el) {
+      el.addEventListener("click", function () { openSheet(el.getAttribute("data-node")); });
+    });
+  }
+
+  function wireCommon() {
+    Array.prototype.forEach.call(app.querySelectorAll("[data-view]"), function (el) {
+      el.addEventListener("click", function () {
+        var want = el.getAttribute("data-view") === "mistakes";
+        var id = currentBranchId();
+        location.hash = id ? (id + (want ? "-mistakes" : "")) : (want ? "mistakes" : "");
+        if (!location.hash) route();
+      });
+    });
+  }
+
+  // ---------- detail sheet ----------
+  var openId = null;
+  function sec(label, text) { return text ? '<h4>' + esc(label) + '</h4><p>' + esc(text) + '</p>' : ""; }
+
+  function openSheet(id) {
+    var n = nodeById[id]; if (!n) return;
+    openId = id;
+    var m = mistakes();
+    var h = '<button class="x" aria-label="Close">×</button>';
+    if (m) {
+      h += '<div class="jp">' + esc(n.title) + '</div><h3>' + esc(n.mistake.title) + '</h3>' +
+        sec("What goes wrong", n.mistake.why) + sec("How to fix it", n.mistake.fix) + sec("Proof you fixed it", n.mistake.proof);
+    } else {
+      h += '<div class="jp">' + esc(n.jp) + '</div><h3>' + esc(n.title) + '</h3>';
+      if (n.glyphs) h += '<div class="glyphs">' + esc(n.glyphs) + '</div>';
+      h += '<p class="ref">' + esc(n.genki) + '</p>' +
+        sec("Why it matters", n.why) + sec("Proof you have it", n.proof) + sec("On the trip", n.trip);
+    }
+
+    var req = n.requires || [];
+    if (req.length) {
+      h += '<h4>Needs first</h4><div class="reqs">';
+      req.forEach(function (rid) {
+        var r = nodeById[rid]; if (!r) return;
+        h += '<span class="req ' + (state.done[rid] ? "ok" : "") + '">' + (state.done[rid] ? "✓ " : "") + esc(r.title) + '</span>';
+      });
+      h += '</div>';
+      if (!unlocked(n)) h += '<div class="lockmsg">Not unlocked yet. You can still tick it if you have already covered this.</div>';
+    }
+
+    var done = isDone(id);
+    h += '<button class="act ' + (done ? "undo" : "") + '" id="toggle">' +
+      (done ? "Untick" : (m ? "I've fixed this" : "Mark as done")) + '</button>';
+
+    sheet.innerHTML = h;
+    sheet.classList.add("open"); overlay.classList.add("open");
+    sheet.scrollTop = 0;
+    sheet.querySelector(".x").onclick = closeSheet;
+    document.getElementById("toggle").onclick = function () {
+      var bag = mistakes() ? state.fixed : state.done;
+      if (bag[id]) delete bag[id]; else bag[id] = true;
+      save(state);
+      var cur = branchOf[id];
+      closeSheet();
+      if (currentBranchId() === cur.id) renderBranch(cur); else renderHome();
+    };
+  }
+  function closeSheet() { openId = null; sheet.classList.remove("open"); overlay.classList.remove("open"); }
+  overlay.addEventListener("click", closeSheet);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+
+  // ---------- boot ----------
+  window.addEventListener("hashchange", route);
+  loadAll().then(route).catch(function (e) {
+    app.innerHTML = '<p class="err">Could not load the data files (' + esc(e && e.message || e) +
+      '). If you opened index.html directly from disk, serve the folder instead: <code>python3 -m http.server</code>.</p>';
+  });
+})();
+</script>
+</body>
+</html>

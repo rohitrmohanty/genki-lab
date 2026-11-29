@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "title": "The Road to Japan",
+    "subtitle": "Genki I as a trip tracker: do the lesson, prove it, use it in Japan.",
+    "genkiNote": "Lesson names and grammar follow the Genki I third edition. The second edition has the same 12-lesson shape and the same kanji, but some grammar points sit in different lessons, so check the references against your copy."
+  },
+  "branches": [
+    {
+      "id": "kana",
+      "title": "Kana",
+      "jp": "かな",
+      "file": "data/kana.json",
+      "desc": "The trunk. Hiragana, katakana and the rules for reading them out loud.",
+      "why": "Without kana you cannot read a menu, a sign, a station name or a Genki dialogue."
+    },
+    {
+      "id": "grammar",
+      "title": "Genki I grammar",
+      "jp": "文法",
+      "file": "data/grammar.json",
+      "desc": "Lessons 1 to 12, one node each, with the workbook and a proof you can do aloud.",
+      "why": "This is the book. Each node says what you can do on the trip once you finish the lesson."
+    },
+    {
+      "id": "trip",
+      "title": "Say it on the trip",
+      "jp": "話す",
+      "file": "data/trip.json",
+      "desc": "The situations you will be in: ordering, shopping, directions, trains, hotels, repairs and emergencies.",
+      "why": "Grammar becomes useful when you can run a whole exchange, not just make a sentence."
+    },
+    {
+      "id": "ears",
+      "title": "What they say to you",
+      "jp": "聞く",
+      "file": "data/ears.json",
+      "desc": "Workbook listening, then the fixed lines staff and announcements use.",
+      "why": "Speaking is easy to rehearse. Understanding the reply is where most travellers get stuck."
+    },
+    {
+      "id": "kanji",
+      "title": "Signs and kanji",
+      "jp": "漢字",
+      "file": "data/kanji.json",
+      "desc": "Genki I's kanji by lesson, plus the travel signs the book does not cover.",
+      "why": "A short list of kanji gets you through prices, exits, toilets, opening hours and warnings."
+    }
+  ]
+}

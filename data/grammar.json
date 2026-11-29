@@ -1,0 +1,196 @@
+{
+  "nodes": [
+    {
+      "id": "g1-new-friends",
+      "title": "L1: New Friends",
+      "jp": "あたらしいともだち",
+      "requires": ["hiragana-basic"],
+      "genki": "Genki I Lesson 1 (X は Y です, questions, N の N, numbers, time, telephone numbers). Workbook: L1 exercises and listening.",
+      "why": "Introducing yourself and asking basic questions is the first conversation you will have in Japan, with hosts, staff and other travellers.",
+      "proof": "Workbook L1 done and checked. Then say a 30-second self-introduction aloud (name, country, hobby, 'nice to meet you') without notes.",
+      "trip": "Hotel check-in, hostel chats, language exchange meetups, and saying where you are from.",
+      "mistake": {
+        "title": "Adding さん to your own name, and overusing あなた",
+        "why": "さん is for other people. Saying 私は田中さんです sounds like you are naming someone else. Using あなた for 'you' also sounds blunt.",
+        "fix": "Drop さん for yourself. For 'you', use the person's name plus さん, or leave the subject out.",
+        "proof": "Write five sentences asking a person a question without using あなた."
+      }
+    },
+    {
+      "id": "g2-shopping",
+      "title": "L2: Shopping",
+      "jp": "かいもの",
+      "requires": ["g1-new-friends"],
+      "genki": "Genki I Lesson 2 (これ/それ/あれ/どれ, この/その/あの/どの, ここ/そこ/あそこ/どこ, だれの, も, じゃないです, ね/よ). Workbook: L2.",
+      "why": "Pointing, asking prices and ordering are the bread and butter of travel Japanese.",
+      "proof": "Workbook L2 done. Role-play buying three items with prices out loud: これはいくらですか, これをください.",
+      "trip": "Souvenir shops, markets, vending machines and every restaurant counter.",
+      "mistake": {
+        "title": "それ means near the listener, not 'that' in general",
+        "why": "In Japanese, これ is near you, それ is near the listener and あれ is far from both. Learners use それ for anything not near them.",
+        "fix": "Say the three words while pointing at things near you, near a partner, and far from both.",
+        "proof": "Play a pointing game with a friend or imagined shop counter, naming 10 objects with the right word."
+      }
+    },
+    {
+      "id": "g3-making-a-date",
+      "title": "L3: Making a Date",
+      "jp": "デートの約束",
+      "requires": ["g2-shopping"],
+      "genki": "Genki I Lesson 3 (verbs in ます form, particles, time references, ませんか, frequency adverbs). Workbook: L3.",
+      "why": "This is where you start saying what you do and inviting people. It is the first real verb chapter.",
+      "proof": "Workbook L3 done. Write and say five sentences about your day, and three invitations using 〜ませんか.",
+      "trip": "Making plans with a host or a new friend: 'Shall we eat together tomorrow?'",
+      "mistake": {
+        "title": "Putting に on relative time words",
+        "why": "Specific times take に (7時に), but words like 今日, 毎日, 明日 and 来週 do not.",
+        "fix": "Group the time words into 'specific' (clock times, dates) and 'relative' (today, every day, next week). Only the first group takes に.",
+        "proof": "Write 10 sentences mixing both groups and check each one against the Genki examples."
+      }
+    },
+    {
+      "id": "g4-first-date",
+      "title": "L4: The First Date",
+      "jp": "初めてのデート",
+      "requires": ["g3-making-a-date"],
+      "genki": "Genki I Lesson 4 (あります/います, location words, past tense of です and verbs, と, たくさん, durations). Workbook: L4.",
+      "why": "Saying where things are and what happened is what you need to find a toilet, a shop, or to describe your day.",
+      "proof": "Workbook L4 done. Describe your bag or your room with five location sentences, and your last weekend in three past-tense sentences.",
+      "trip": "トイレはどこにありますか, Wi-Fiはありますか, and telling people where you went yesterday.",
+      "mistake": {
+        "title": "あります vs います, and に vs で for places",
+        "why": "います is for people and animals, あります for things and plants. に marks where something exists, and で marks where an action happens.",
+        "fix": "Make two columns: 'exists at' (に + あります/います) and 'does at' (で + action verb). Sort ten sentences into them.",
+        "proof": "Say 'There is a cafe here' and 'I eat at the cafe' correctly, using the right particle each time."
+      }
+    },
+    {
+      "id": "g5-okinawa",
+      "title": "L5: A Trip to Okinawa",
+      "jp": "沖縄旅行",
+      "requires": ["g4-first-date"],
+      "genki": "Genki I Lesson 5 (adjectives in present and past, noun modification, 好き/きらい, ましょう, counting). Workbook: L5.",
+      "why": "Adjectives let you describe food, places and your opinions, which is what most small talk is about.",
+      "proof": "Workbook L5 done. Describe a meal or a place you like in four sentences, using both い- and な-adjectives, one in the past tense.",
+      "trip": "おいしかったです, 高いですね, 辛いですか, and describing what you saw.",
+      "mistake": {
+        "title": "Past tense of the adjective いい, and treating きれい as an い-adjective",
+        "why": "いいでした is wrong. The past of いい is よかったです. And きれい looks like an い-adjective but behaves like a な-adjective.",
+        "fix": "Learn いい→よかった as an exception. Keep a short list of な-adjectives that end in い (きれい, きらい).",
+        "proof": "Conjugate 10 adjectives into past and negative forms with no errors, including いい and きれい."
+      }
+    },
+    {
+      "id": "g6-roberts-day",
+      "title": "L6: A Day in Robert's Life",
+      "jp": "ロバートさんの一日",
+      "requires": ["g5-okinawa"],
+      "genki": "Genki I Lesson 6 (て-form, ください, 〜てもいいです, 〜てはいけません, から, ましょうか). Workbook: L6.",
+      "why": "The て-form is the most useful form for travel. It lets you ask people to do things, ask permission, and offer help.",
+      "proof": "Workbook L6 done. Make て-forms of 20 verbs quickly and correctly. Then ask three real requests aloud: ゆっくり話してください, 写真を撮ってもいいですか.",
+      "trip": "Asking staff to repeat, slow down, write something down, or taking a photo.",
+      "mistake": {
+        "title": "て-form irregulars and 'hidden' u-verbs",
+        "why": "行く becomes 行って, not 行いて. Verbs like 帰る, 入る and 知る end in る but are u-verbs, so they become 帰って, not 帰て (which is the pattern for る-verbs such as 食べる).",
+        "fix": "Learn the endings table once, then drill the exceptions: 行く, and る-ending u-verbs such as 帰る and 入る.",
+        "proof": "Convert 20 shuffled verbs to て-form in 60 seconds with at most one error."
+      }
+    },
+    {
+      "id": "g7-family",
+      "title": "L7: Family Picture",
+      "jp": "家族の写真",
+      "requires": ["g6-roberts-day"],
+      "genki": "Genki I Lesson 7 (〜ている for actions and states, joining with て-forms, verb stem + に行く, counting people). Workbook: L7.",
+      "why": "〜ている is how you say what you are doing, where you live, and whether you are married. It also lets you say 'I have a reservation'.",
+      "proof": "Workbook L7 done. Say where you live, what you do, and what a person nearby is wearing, using 〜ている.",
+      "trip": "予約しています (I have a booking), 〜を探しています (I'm looking for...), and describing yourself.",
+      "mistake": {
+        "title": "Result-state verbs need ている",
+        "why": "結婚しています means 'I am married', not 'I am marrying'. The same applies to 住んでいます. Using the plain form says you will do it.",
+        "fix": "Mark verbs of change (marry, live, know, have) and always use the ている form for the resulting state.",
+        "proof": "Say five states about yourself (where you live, your job, if you are married) with the correct form."
+      }
+    },
+    {
+      "id": "g8-barbecue",
+      "title": "L8: Barbecue",
+      "jp": "バーベキュー",
+      "requires": ["g7-family"],
+      "genki": "Genki I Lesson 8 (short forms, と思います, と言っていました, ないでください, のが好き, が, 何か/何も). Workbook: L8.",
+      "why": "You will hear short forms all the time among friends, in anime and on signs. This chapter is the key to understanding casual speech and 〜ないでください signs.",
+      "proof": "Workbook L8 done. Read the dialogue in short forms and change it back to polite forms. Say 3 opinions with 〜と思います.",
+      "trip": "Understanding friends' casual speech, and signs such as 写真を撮らないでください.",
+      "mistake": {
+        "title": "Using short forms with strangers",
+        "why": "Short forms are for friends and family. With shop staff, hosts and anyone older, the polite form is the safe choice.",
+        "fix": "Use short forms only inside 〜と思います and quotes, or with close friends. Everywhere else, stay with です/ます.",
+        "proof": "Rewrite a casual dialogue as a polite one, and a polite one as a casual one."
+      }
+    },
+    {
+      "id": "g9-kabuki",
+      "title": "L9: Kabuki",
+      "jp": "かぶき",
+      "requires": ["g8-barbecue"],
+      "genki": "Genki I Lesson 9 (past short forms, noun-modifying clauses, もう/まだ, explanation から). Workbook: L9.",
+      "why": "Noun-modifying clauses let you say 'the sushi I ate yesterday' and read menu descriptions and signs that stack information before the noun.",
+      "proof": "Workbook L9 done. Say five noun phrases such as 昨日食べたラーメン and 友達が作った料理, then use もう and まだ in two sentences.",
+      "trip": "Understanding menu descriptions and directions like 'the building you can see on the right'.",
+      "mistake": {
+        "title": "Using は inside a noun-modifying clause",
+        "why": "In 'the movie I saw yesterday', the subject inside the clause takes が (or の), not は. Using は pulls the sentence apart.",
+        "fix": "When you put a clause before a noun, mark its subject with が. Compare 私は映画を見た with 私が見た映画.",
+        "proof": "Convert five simple sentences into noun-modifying phrases and mark the subject correctly."
+      }
+    },
+    {
+      "id": "g10-winter",
+      "title": "L10: Winter Vacation Plans",
+      "jp": "冬休みの予定",
+      "requires": ["g9-kabuki"],
+      "genki": "Genki I Lesson 10 (comparisons, つもり, adjective + なる, どこかに/どこにも, で, transport and time required, reservations). Workbook: L10.",
+      "why": "This is the most trip-shaped lesson: comparing options, saying plans, how you travel and how long it takes, and making reservations.",
+      "proof": "Workbook L10 done. Describe your trip plan out loud in five sentences (where, how, how long). Then compare two options with どちらが〜ですか.",
+      "trip": "新幹線で何時間かかりますか, どちらが安いですか, and 予約をお願いします.",
+      "mistake": {
+        "title": "Mixing up で (means) and に (destination)",
+        "why": "電車で行く uses で for the means, and 東京に行く uses に for the goal. Learners put に on the vehicle.",
+        "fix": "Say each particle's job: で means 'by means of', に means 'toward the place'. Make three sentences with both in them.",
+        "proof": "Say 'I go to Kyoto by Shinkansen' and 'it takes two hours' correctly without notes."
+      }
+    },
+    {
+      "id": "g11-after-vacation",
+      "title": "L11: After the Vacation",
+      "jp": "休みのあと",
+      "requires": ["g10-winter"],
+      "genki": "Genki I Lesson 11 (〜たい, 〜たり〜たりする, 〜ことがある, や). Workbook: L11.",
+      "why": "Saying what you want to do and what you have done is how you talk about plans, wishes and experience.",
+      "proof": "Workbook L11 done. Say what you want to see, eat and do in Japan (〜たい), and three things you have done before (〜たことがある).",
+      "trip": "ラーメンが食べたいです, 京都に行ったことがあります, and listing what you did today.",
+      "mistake": {
+        "title": "ことがある needs the past form for experience",
+        "why": "行ったことがあります means 'I have been'. 行くことがあります means 'I sometimes go'. Learners lose the た.",
+        "fix": "Say 'have you ever' questions with た-form: 食べたことがありますか.",
+        "proof": "Ask and answer five 'have you ever' questions using correct た-form."
+      }
+    },
+    {
+      "id": "g12-feeling-ill",
+      "title": "L12: Feeling Ill",
+      "jp": "病気",
+      "requires": ["g11-after-vacation"],
+      "genki": "Genki I Lesson 12 (〜んです, 〜すぎる, 〜ほうがいいです, 〜ので, 〜なければいけません, 〜でしょうか). Workbook: L12.",
+      "why": "This is the lesson for when something goes wrong: symptoms, explanations, advice, and obligations. It also gives you the explaining voice (〜んです).",
+      "proof": "Workbook L12 done. Role-play a pharmacy or doctor visit: describe three symptoms and ask what you should do.",
+      "trip": "お腹が痛いんです, 頭が痛いので薬がほしいです, and understanding 〜したほうがいいです.",
+      "mistake": {
+        "title": "Overusing んです and mixing the ほうがいい forms",
+        "why": "んです gives or asks for an explanation. It is odd for plain facts. For ほうがいい, advice to do uses the た-form (飲んだほうがいい) and advice not to do uses the ない-form.",
+        "fix": "Use んです only when a situation needs explaining, such as symptoms or reasons. Drill 飲んだほうがいい and 飲まないほうがいい together.",
+        "proof": "Give five pieces of advice with ほうがいい, two of them negative, with the right form each time."
+      }
+    }
+  ]
+}
