@@ -5,11 +5,13 @@
       "title": "L3 kanji: numbers and yen",
       "jp": "数字・円",
       "glyphs": "一二三四五六七八九十百千万円時",
-      "requires": ["hiragana-basic"],
+      "requires": [
+        "hiragana-basic"
+      ],
       "genki": "Genki I Lesson 3 Reading & Writing (kanji list). Workbook: L3 kanji writing and replacing hiragana with kanji.",
-      "why": "Prices, times and dates are mostly digits and these kanji. This is the highest payoff set in the book for a traveller.",
-      "proof": "Read and write all of them. Read 10 real prices written in kanji (for example ¥ tags on a menu photo) aloud.",
-      "trip": "Menu prices such as 八百円, opening times, and ticket fares.",
+      "why": "Most prices are written in digits, but 円 and 時 are on every price tag and timetable, and number kanji appear on traditional menus, calendars, and in place names such as 三条 and 四条.",
+      "proof": "Read and write all of them. Then write 10 prices and times in kanji (for example 三千五百円, 八時), read them aloud, and check against the digits.",
+      "trip": "円 on every price, 時 on timetables and opening hours, and kanji numbers on some menus and in street names.",
       "mistake": {
         "title": "Misreading the big numbers",
         "why": "三万五千円 is 35,000 yen. Learners read it as separate digits (3, 5, 1000) and lose the place values.",
@@ -22,11 +24,14 @@
       "title": "L4 kanji: days, people and positions",
       "jp": "日本人・曜日",
       "glyphs": "日本人月火水木金土曜上下中半",
-      "requires": ["k3-numbers", "g3-making-a-date"],
+      "requires": [
+        "k3-numbers",
+        "g3-making-a-date"
+      ],
       "genki": "Genki I Lesson 4 Reading & Writing. Workbook: L4 kanji.",
       "why": "Days of the week, 日本, 人, and up, down and middle appear on schedules, signs and maps.",
       "proof": "Read and write all of them. Read a week of opening hours (月〜金, 土日) in Japanese.",
-      "trip": "Opening days on a shop door and 日本人 vs 外国人 style labels.",
+      "trip": "Opening days such as 月〜金 and 土日 on shop doors, 日本 on signs and maps, and 上 and 下 on lifts and escalators.",
       "mistake": {
         "title": "Mixing 木, 本 and 水",
         "why": "They appear in the same lesson and are easy to blur. One extra stroke turns 木 (tree) into 本 (book, origin), and 水 (water) is often written with the same cramped shape.",
@@ -39,7 +44,10 @@
       "title": "L5 kanji: toilets, eating and going",
       "jp": "男女・食飲",
       "glyphs": "山川元気天私今田女男見行食飲",
-      "requires": ["k4-days", "g4-first-date"],
+      "requires": [
+        "k4-days",
+        "g4-first-date"
+      ],
       "genki": "Genki I Lesson 5 Reading & Writing. Workbook: L5 kanji.",
       "why": "男 and 女 are on every toilet door. 食, 飲, 行 and 見 appear on menus, signs and in daily verbs.",
       "proof": "Read and write all of them. Read 男, 女, 食べる, 飲む, 行く and 見る in context.",
@@ -56,7 +64,10 @@
       "title": "L6 kanji: directions and exits",
       "jp": "東西南北・出口",
       "glyphs": "東西南北口出右左分先生大学外国",
-      "requires": ["k5-everyday", "g5-okinawa"],
+      "requires": [
+        "k5-everyday",
+        "g5-okinawa"
+      ],
       "genki": "Genki I Lesson 6 Reading & Writing. Workbook: L6 kanji.",
       "why": "出口, 右, 左 and compass points are everywhere in stations and streets. 大, 学, 外国 and 先生 are common words too.",
       "proof": "Read and write all of them. Read 出口, 東口, 西口, 右, 左, 外国人 and 大学 in signs.",
@@ -64,7 +75,7 @@
       "mistake": {
         "title": "Swapping 右 and 左",
         "why": "They look alike and mean opposite directions. A wrong turn is a real cost.",
-        "fix": "右 contains 口 (mouth). Think of the hand that holds chopsticks. 左 is the other one.",
+        "fix": "右 has 口 (mouth) at the bottom, like the hand that brings food to your mouth. 左 has 工 (a tool). Write them side by side a few times.",
         "proof": "Read 20 shuffled 右 and 左 cards with zero errors."
       }
     },
@@ -73,7 +84,10 @@
       "title": "L7 kanji: Tokyo, shrines and entering",
       "jp": "東京・入口",
       "glyphs": "京子小会社父母高校毎語文帰入",
-      "requires": ["k6-directions", "g6-roberts-day"],
+      "requires": [
+        "k6-directions",
+        "g6-roberts-day"
+      ],
       "genki": "Genki I Lesson 7 Reading & Writing. Workbook: L7 kanji.",
       "why": "With 東 from the last lesson, 京 gives you 東京. 入口 is an entrance sign, and 社 is the key to reading 神社 and 会社.",
       "proof": "Read and write all of them. Read 東京, 入口, 出口 and 会社 aloud.",
@@ -90,7 +104,10 @@
       "title": "L8 kanji: trains, closed days and next",
       "jp": "電車・休み",
       "glyphs": "員新聞作仕事電車休言読思次何",
-      "requires": ["k7-places", "g7-family"],
+      "requires": [
+        "k7-places",
+        "g7-family"
+      ],
       "genki": "Genki I Lesson 8 Reading & Writing. Workbook: L8 kanji.",
       "why": "電車 is a train. 休み means holiday or closed, and 次 means next. These are three signs you will see all the time.",
       "proof": "Read and write all of them. Read 電車, 次の電車, 休み and 新聞 aloud.",
@@ -107,7 +124,10 @@
       "title": "L9 kanji: before, after and names",
       "jp": "午前・午後",
       "glyphs": "午後前名白雨書友間家話少古知来",
-      "requires": ["k8-trains", "g8-barbecue"],
+      "requires": [
+        "k8-trains",
+        "g8-barbecue"
+      ],
       "genki": "Genki I Lesson 9 Reading & Writing. Workbook: L9 kanji.",
       "why": "午前 and 午後 mark morning and afternoon on timetables. 前 and 後 mean before and after. 名前 is the name field on every form.",
       "proof": "Read and write all of them. Read 午前, 午後, 名前, 時間 and 家 aloud.",
@@ -124,10 +144,13 @@
       "title": "L10 kanji: breakfast, night and streets",
       "jp": "朝・夜・町",
       "glyphs": "住正年売買町長道雪立自夜朝持",
-      "requires": ["k9-time", "g9-kabuki"],
+      "requires": [
+        "k9-time",
+        "g9-kabuki"
+      ],
       "genki": "Genki I Lesson 10 Reading & Writing. Workbook: L10 kanji.",
       "why": "朝 and 夜 give 朝食 (breakfast) and 夜 times. 売 and 買 appear in shops and markets. 町 and 道 appear in addresses and street names.",
-      "proof": "Read and write all of them. Read 朝食, 住所, 売り場, 買い物 and 道 aloud.",
+      "proof": "Read and write all of them. Read 朝食, 住む, 売り場, 買い物 and 道 aloud.",
       "trip": "朝食 at your hotel, 売り場 (sales floor) in a department store, and 町 and 道 in addresses.",
       "mistake": {
         "title": "Swapping 売 (sell) and 買 (buy)",
@@ -141,7 +164,10 @@
       "title": "L11 kanji: hospital, address and near",
       "jp": "病院・住所",
       "glyphs": "手紙好近明病院映画歌市所勉強有旅",
-      "requires": ["k10-morning", "g10-winter"],
+      "requires": [
+        "k10-morning",
+        "g10-winter"
+      ],
       "genki": "Genki I Lesson 11 Reading & Writing. Workbook: L11 kanji.",
       "why": "病院 is hospital. 市 is city, and 所 with 住 gives 住所 (address), which you will write on forms.",
       "proof": "Read and write all of them. Read 病院, 住所, 映画, 近い and 明日 aloud.",
@@ -158,7 +184,10 @@
       "title": "L12 kanji: shrines, colours and early",
       "jp": "神社・色",
       "glyphs": "昔々神早起牛使働連別度赤青色",
-      "requires": ["k11-health", "g11-after-vacation"],
+      "requires": [
+        "k11-health",
+        "g11-after-vacation"
+      ],
       "genki": "Genki I Lesson 12 Reading & Writing. Workbook: L12 kanji.",
       "why": "With 社 from L7, 神 gives 神社 (shrine). 牛 appears in beef dishes such as 牛丼. 赤, 青 and 色 give you colour names.",
       "proof": "Read and write all of them. Read 神社, 牛丼, 赤い, 青い and 早い aloud.",
@@ -175,7 +204,9 @@
       "title": "Station and transport signs",
       "jp": "駅・切符・改札",
       "glyphs": "駅切符改札番線乗換",
-      "requires": ["k7-places"],
+      "requires": [
+        "k7-places"
+      ],
       "genki": "Beyond Genki I. These are not in Genki I's kanji lists. Learn them as whole words.",
       "why": "The words you see at every station are not in the book. Learning them as whole words is far faster than learning each kanji.",
       "proof": "Read 駅, 切符, 改札, 〜番線, 乗り換え, 東口 and 西口 on a photo of a real station.",
@@ -192,14 +223,16 @@
       "title": "Warnings and rules",
       "jp": "禁煙・注意",
       "glyphs": "禁止禁煙注意危険非常口押引",
-      "requires": ["k7-places"],
+      "requires": [
+        "k7-places"
+      ],
       "genki": "Beyond Genki I. Learn as whole words.",
       "why": "Signs that tell you not to do something matter more than any menu. Knowing the main ones keeps you safe and polite.",
       "proof": "Read 禁煙, 禁止, 注意, 危険, 非常口, 押す and 引く on photos of real signs.",
       "trip": "Doors (押 and 引), no-smoking areas, temples, construction sites and trains.",
       "mistake": {
         "title": "Pulling a door that says 押",
-        "why": "押 means push and 引 means pull. They look alike at first and it is easy to guess wrong.",
+        "why": "Doors usually show a single kanji, and you have a split second to read it as you walk up. Guessing wrong is a small, common embarrassment.",
         "fix": "Learn them as a pair: 押す (push) and 引く (pull). Try both on real doors.",
         "proof": "Read 10 door photos or signs and say push or pull for each."
       }
@@ -209,7 +242,9 @@
       "title": "Shop and menu signs",
       "jp": "営業中・無料",
       "glyphs": "営業中準備中定休日無料割引税込",
-      "requires": ["k9-time"],
+      "requires": [
+        "k9-time"
+      ],
       "genki": "Beyond Genki I. Learn as whole words.",
       "why": "Shop doors and price tags use a short set of words. Knowing whether a place is open and whether tax is included avoids surprises.",
       "proof": "Read 営業中, 準備中, 定休日, 無料, 割引 and 税込 on photos of shop doors and price tags.",
@@ -226,7 +261,9 @@
       "title": "Family and accessibility signs",
       "jp": "授乳室・優先席",
       "glyphs": "授乳室優先席多目的",
-      "requires": ["k7-places"],
+      "requires": [
+        "k7-places"
+      ],
       "genki": "Beyond Genki I. Learn as whole words.",
       "why": "Travelling with a baby and older parents, you will look for nursing rooms, priority seats and accessible toilets, which are all marked with kanji.",
       "proof": "Read 授乳室, おむつ替え, 優先席, 多目的トイレ and エレベーター on photos of real signs.",

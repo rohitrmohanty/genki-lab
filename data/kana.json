@@ -5,7 +5,7 @@
       "title": "Hiragana: the 46 sounds",
       "jp": "ひらがな",
       "requires": [],
-      "genki": "Genki I: Writing System (Lesson 0) and Lesson 1 Reading & Writing. Workbook: hiragana practice.",
+      "genki": "Genki I: the Japanese Writing System intro before Lesson 1 and Lesson 1 Reading & Writing. Workbook: hiragana practice.",
       "why": "Every Genki dialogue and every sign or menu with no kanji is written in hiragana. Nothing else in the tree works until this is automatic.",
       "proof": "Write the full chart from memory in under five minutes. Then read a shuffled deck of hiragana cards aloud without stopping on any card.",
       "trip": "Station names, menu items, shop names and handwritten notes from hosts are often in hiragana.",
@@ -27,10 +27,10 @@
       "requires": [
         "hiragana-basic"
       ],
-      "genki": "Genki I: Writing System (Lesson 0). Workbook: hiragana with marks, combinations and small っ.",
+      "genki": "Genki I: the Japanese Writing System intro before Lesson 1. Workbook: hiragana with marks, combinations and small っ.",
       "why": "This gets you from 46 sounds to every sound in the language, including voiced sounds (が, ざ, だ, ば), ぱ, combined sounds like きょ, and the pause in きっぷ.",
       "proof": "Read and write ぎょう, じゃ, ちゃ, がっこう and きっぷ without checking. Then read the Lesson 1 dialogue aloud in hiragana.",
-      "trip": "Ticket (きっぷ), hotel (ホテル in kana) and most place names use these sounds.",
+      "trip": "Ticket (きっぷ), school (がっこう), Tokyo (とうきょう) and most place names use these sounds.",
       "mistake": {
         "title": "Ignoring the small っ and small ゃゅょ",
         "why": "Size changes the word. きて and きって are different words, and きよう and きょう are different words. Learners read the small kana as full-size ones.",
@@ -49,7 +49,7 @@
       "requires": [
         "hiragana-marks"
       ],
-      "genki": "Genki I: Writing System (Lesson 0), pronunciation section. Workbook: pronunciation and listening in Lesson 0.",
+      "genki": "Genki I: the Japanese Writing System intro before Lesson 1, pronunciation section. Workbook: pronunciation and listening in Lesson 0.",
       "why": "Vowel length is part of the word. If you shorten it, people hear a different word.",
       "proof": "In the Genki audio, pick ten words with long vowels. Say each and record yourself. Compare with the audio and fix any you shorten.",
       "trip": "Tokyo (とうきょう), Kyoto (きょうと) and many food words depend on long vowels.",
@@ -73,8 +73,8 @@
       "trip": "Menus, shop signs, hotel and station names with foreign words, and anything on a conbini shelf.",
       "mistake": {
         "title": "Look-alike katakana",
-        "why": "シ and ツ, ソ and ン are the classic traps. They differ in stroke direction, which you only notice when you write them.",
-        "fix": "Drill シ/ツ and ソ/ン by writing them. Remember that シ and ソ have the strokes pointing sideways, and ツ and ン point up.",
+        "why": "シ and ツ, and ソ and ン, are the classic traps. They are told apart by where the short strokes sit and which way the long stroke goes, which you only notice when you write them.",
+        "fix": "In シ and ン the short strokes sit on the left and the long stroke sweeps up from the bottom left. In ツ and ソ the short strokes sit on top and the long stroke sweeps down from the top right. Write each one slowly a few times, saying the sound.",
         "proof": "Read 20 shuffled シ/ツ/ソ/ン cards with zero errors."
       },
       "train": {

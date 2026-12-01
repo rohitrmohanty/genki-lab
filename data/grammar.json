@@ -4,7 +4,9 @@
       "id": "g1-new-friends",
       "title": "L1: New Friends",
       "jp": "あたらしいともだち",
-      "requires": ["hiragana-basic"],
+      "requires": [
+        "hiragana-basic"
+      ],
       "genki": "Genki I Lesson 1 (X は Y です, questions, N の N, numbers, time, telephone numbers). Workbook: L1 exercises and listening.",
       "why": "Introducing yourself and asking basic questions is the first conversation you will have in Japan, with hosts, staff and other travellers.",
       "proof": "Workbook L1 done and checked. Then say a 30-second self-introduction aloud (name, country, hobby, 'nice to meet you') without notes.",
@@ -20,7 +22,9 @@
       "id": "g2-shopping",
       "title": "L2: Shopping",
       "jp": "かいもの",
-      "requires": ["g1-new-friends"],
+      "requires": [
+        "g1-new-friends"
+      ],
       "genki": "Genki I Lesson 2 (これ/それ/あれ/どれ, この/その/あの/どの, ここ/そこ/あそこ/どこ, だれの, も, じゃないです, ね/よ). Workbook: L2.",
       "why": "Pointing, asking prices and ordering are the bread and butter of travel Japanese.",
       "proof": "Workbook L2 done. Role-play buying three items with prices out loud: これはいくらですか, これをください.",
@@ -36,7 +40,9 @@
       "id": "g3-making-a-date",
       "title": "L3: Making a Date",
       "jp": "デートの約束",
-      "requires": ["g2-shopping"],
+      "requires": [
+        "g2-shopping"
+      ],
       "genki": "Genki I Lesson 3 (verbs in ます form, particles, time references, ませんか, frequency adverbs). Workbook: L3.",
       "why": "This is where you start saying what you do and inviting people. It is the first real verb chapter.",
       "proof": "Workbook L3 done. Write and say five sentences about your day, and three invitations using 〜ませんか.",
@@ -52,7 +58,9 @@
       "id": "g4-first-date",
       "title": "L4: The First Date",
       "jp": "初めてのデート",
-      "requires": ["g3-making-a-date"],
+      "requires": [
+        "g3-making-a-date"
+      ],
       "genki": "Genki I Lesson 4 (あります/います, location words, past tense of です and verbs, と, たくさん, durations). Workbook: L4.",
       "why": "Saying where things are and what happened is what you need to find a toilet, a shop, or to describe your day.",
       "proof": "Workbook L4 done. Describe your bag or your room with five location sentences, and your last weekend in three past-tense sentences.",
@@ -68,7 +76,9 @@
       "id": "g5-okinawa",
       "title": "L5: A Trip to Okinawa",
       "jp": "沖縄旅行",
-      "requires": ["g4-first-date"],
+      "requires": [
+        "g4-first-date"
+      ],
       "genki": "Genki I Lesson 5 (adjectives in present and past, noun modification, 好き/きらい, ましょう, counting). Workbook: L5.",
       "why": "Adjectives let you describe food, places and your opinions, which is what most small talk is about.",
       "proof": "Workbook L5 done. Describe a meal or a place you like in four sentences, using both い- and な-adjectives, one in the past tense.",
@@ -84,7 +94,9 @@
       "id": "g6-roberts-day",
       "title": "L6: A Day in Robert's Life",
       "jp": "ロバートさんの一日",
-      "requires": ["g5-okinawa"],
+      "requires": [
+        "g5-okinawa"
+      ],
       "genki": "Genki I Lesson 6 (て-form, ください, 〜てもいいです, 〜てはいけません, から, ましょうか). Workbook: L6.",
       "why": "The て-form is the most useful form for travel. It lets you ask people to do things, ask permission, and offer help.",
       "proof": "Workbook L6 done. Make て-forms of 20 verbs quickly and correctly. Then ask three real requests aloud: ゆっくり話してください, 写真を撮ってもいいですか.",
@@ -100,7 +112,9 @@
       "id": "g7-family",
       "title": "L7: Family Picture",
       "jp": "家族の写真",
-      "requires": ["g6-roberts-day"],
+      "requires": [
+        "g6-roberts-day"
+      ],
       "genki": "Genki I Lesson 7 (〜ている for actions and states, joining with て-forms, verb stem + に行く, counting people). Workbook: L7.",
       "why": "〜ている is how you say what you are doing, where you live, and whether you are married. It also lets you say 'I have a reservation'.",
       "proof": "Workbook L7 done. Say where you live, what you do, and what a person nearby is wearing, using 〜ている.",
@@ -116,7 +130,9 @@
       "id": "g8-barbecue",
       "title": "L8: Barbecue",
       "jp": "バーベキュー",
-      "requires": ["g7-family"],
+      "requires": [
+        "g7-family"
+      ],
       "genki": "Genki I Lesson 8 (short forms, と思います, と言っていました, ないでください, のが好き, が, 何か/何も). Workbook: L8.",
       "why": "You will hear short forms all the time among friends, in anime and on signs. This chapter is the key to understanding casual speech and 〜ないでください signs.",
       "proof": "Workbook L8 done. Read the dialogue in short forms and change it back to polite forms. Say 3 opinions with 〜と思います.",
@@ -132,7 +148,9 @@
       "id": "g9-kabuki",
       "title": "L9: Kabuki",
       "jp": "かぶき",
-      "requires": ["g8-barbecue"],
+      "requires": [
+        "g8-barbecue"
+      ],
       "genki": "Genki I Lesson 9 (past short forms, noun-modifying clauses, もう/まだ, explanation から). Workbook: L9.",
       "why": "Noun-modifying clauses let you say 'the sushi I ate yesterday' and read menu descriptions and signs that stack information before the noun.",
       "proof": "Workbook L9 done. Say five noun phrases such as 昨日食べたラーメン and 友達が作った料理, then use もう and まだ in two sentences.",
@@ -148,7 +166,9 @@
       "id": "g10-winter",
       "title": "L10: Winter Vacation Plans",
       "jp": "冬休みの予定",
-      "requires": ["g9-kabuki"],
+      "requires": [
+        "g9-kabuki"
+      ],
       "genki": "Genki I Lesson 10 (comparisons, つもり, adjective + なる, どこかに/どこにも, で, transport and time required, reservations). Workbook: L10.",
       "why": "This is the most trip-shaped lesson: comparing options, saying plans, how you travel and how long it takes, and making reservations.",
       "proof": "Workbook L10 done. Describe your trip plan out loud in five sentences (where, how, how long). Then compare two options with どちらが〜ですか.",
@@ -164,7 +184,9 @@
       "id": "g11-after-vacation",
       "title": "L11: After the Vacation",
       "jp": "休みのあと",
-      "requires": ["g10-winter"],
+      "requires": [
+        "g10-winter"
+      ],
       "genki": "Genki I Lesson 11 (〜たい, 〜たり〜たりする, 〜ことがある, や). Workbook: L11.",
       "why": "Saying what you want to do and what you have done is how you talk about plans, wishes and experience.",
       "proof": "Workbook L11 done. Say what you want to see, eat and do in Japan (〜たい), and three things you have done before (〜たことがある).",
@@ -180,8 +202,10 @@
       "id": "g12-feeling-ill",
       "title": "L12: Feeling Ill",
       "jp": "病気",
-      "requires": ["g11-after-vacation"],
-      "genki": "Genki I Lesson 12 (〜んです, 〜すぎる, 〜ほうがいいです, 〜ので, 〜なければいけません, 〜でしょうか). Workbook: L12.",
+      "requires": [
+        "g11-after-vacation"
+      ],
+      "genki": "Genki I Lesson 12 (〜んです, 〜すぎる, 〜ほうがいいです, 〜ので, 〜なければいけません, 〜でしょう). Workbook: L12.",
       "why": "This is the lesson for when something goes wrong: symptoms, explanations, advice, and obligations. It also gives you the explaining voice (〜んです).",
       "proof": "Workbook L12 done. Role-play a pharmacy or doctor visit: describe three symptoms and ask what you should do.",
       "trip": "お腹が痛いんです, 頭が痛いので薬がほしいです, and understanding 〜したほうがいいです.",

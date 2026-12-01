@@ -4,8 +4,10 @@
       "id": "e-workbook-1",
       "title": "Workbook listening: L1 to L4",
       "jp": "聞く 1",
-      "requires": ["g1-new-friends"],
-      "genki": "Genki I Workbook: Listening Comprehension sections for Lessons 0 to 4. Audio through the OTO Navi app.",
+      "requires": [
+        "g1-new-friends"
+      ],
+      "genki": "Genki I Workbook: Listening Comprehension sections for the Greetings section and Lessons 1 to 4. Audio through the OTO Navi app.",
       "why": "The workbook audio is slow, clear and graded to what you have learned. It builds the habit of listening for the answer, not every word.",
       "proof": "Do each listening exercise with one replay at most, then check against the answer key and re-listen with the script for the ones you missed.",
       "trip": "Names, numbers, times and prices are the first things you need to catch.",
@@ -20,7 +22,10 @@
       "id": "e-workbook-2",
       "title": "Workbook listening: L5 to L8",
       "jp": "聞く 2",
-      "requires": ["e-workbook-1", "g5-okinawa"],
+      "requires": [
+        "e-workbook-1",
+        "g5-okinawa"
+      ],
       "genki": "Genki I Workbook: Listening Comprehension for Lessons 5 to 8.",
       "why": "The clips get longer and start mixing past tense, opinions and requests. This is where you learn to hold a sentence in your head.",
       "proof": "Complete the listening pages with at most one replay each, and write down two things you missed for each lesson.",
@@ -36,7 +41,10 @@
       "id": "e-workbook-3",
       "title": "Workbook listening: L9 to L12",
       "jp": "聞く 3",
-      "requires": ["e-workbook-2", "g9-kabuki"],
+      "requires": [
+        "e-workbook-2",
+        "g9-kabuki"
+      ],
       "genki": "Genki I Workbook: Listening Comprehension for Lessons 9 to 12.",
       "why": "These clips are the closest to normal-speed trip conversations: plans, past events, reasons and symptoms.",
       "proof": "Finish the listening for L9 to L12. Retell one clip aloud in Japanese from memory.",
@@ -52,7 +60,9 @@
       "id": "e-polite-staff",
       "title": "Staff language you will hear",
       "jp": "いらっしゃいませ",
-      "requires": ["g6-roberts-day"],
+      "requires": [
+        "g6-roberts-day"
+      ],
       "genki": "Beyond Genki I (Genki teaches this politeness level in Genki II). Learn as set phrases.",
       "why": "Staff speak a more formal register than the textbook. A small set of fixed phrases covers most of what they say to you.",
       "proof": "Know these on hearing: いらっしゃいませ, 少々お待ちください, かしこまりました, よろしいですか, お客様, 〜でございます, 申し訳ありません.",
@@ -68,7 +78,10 @@
       "id": "e-conbini",
       "title": "Convenience store",
       "jp": "コンビニ",
-      "requires": ["e-polite-staff", "t-numbers"],
+      "requires": [
+        "e-polite-staff",
+        "t-numbers"
+      ],
       "genki": "Beyond Genki I. Uses L2 shopping, numbers and a few fixed phrases.",
       "why": "You will visit a konbini daily. The checkout sequence is nearly the same every time, so it is the best place to practise listening.",
       "proof": "Know these lines: 袋はご利用ですか, 温めますか, お箸はご利用ですか, ポイントカードはお持ちですか, 〜円です. Answer each one with a clear reply.",
@@ -84,10 +97,13 @@
       "id": "e-restaurant",
       "title": "Restaurant",
       "jp": "レストラン",
-      "requires": ["e-polite-staff", "t-order"],
+      "requires": [
+        "e-polite-staff",
+        "t-order"
+      ],
       "genki": "Beyond Genki I. Builds on L2 ordering, L5 counting and L6 requests.",
       "why": "The dialogue is predictable: how many, seat type, order, extras, bill. Knowing the sequence lets you follow it.",
-      "proof": "Know: 何名様ですか, 禁煙席と喫煙席がございます, ご注文はお決まりですか, 以上でよろしいですか, お会計はご一緒ですか.",
+      "proof": "Know: 何名様ですか, 少々お待ちください, カウンター席でもよろしいですか, ご注文はお決まりですか, 以上でよろしいですか, お会計はご一緒ですか.",
       "trip": "Every sit-down meal.",
       "mistake": {
         "title": "Not knowing the number-of-people reply",
@@ -100,7 +116,9 @@
       "id": "e-station",
       "title": "Stations and announcements",
       "jp": "駅のアナウンス",
-      "requires": ["t-transport"],
+      "requires": [
+        "t-transport"
+      ],
       "genki": "Beyond Genki I. Uses L10 transport and numbers.",
       "why": "Announcements are scripted and repeat the same patterns. You do not need all of it, only the station name and the line.",
       "proof": "Listen to three real recorded announcements (search for train announcement clips). Pick out the next station, the platform number and the door side.",
@@ -116,7 +134,10 @@
       "id": "e-hotel",
       "title": "Hotel desk",
       "jp": "フロント",
-      "requires": ["e-polite-staff", "t-hotel"],
+      "requires": [
+        "e-polite-staff",
+        "t-hotel"
+      ],
       "genki": "Beyond Genki I. Uses L7 and L10.",
       "why": "Check-in follows a script: name, passport, payment, breakfast, check-out. If you know it, it is easy.",
       "proof": "Know: お名前をお願いします, パスポートをお願いします, 朝食は〜時からです, チェックアウトは〜時です, こちらにご記入ください.",
