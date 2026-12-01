@@ -219,7 +219,7 @@
     pills.push(["look", (sc === "k" ? "シ≠ツ" : "さ≠ち") + " Look-alikes"]);
     const pool = buildPool(c);
 
-    let h = `<a class="back" href="${backTo}">← ${backTo === "#kana" ? "Kana branch" : "All branches"}</a>
+    let h = `<a class="back" href="${backTo}">← ${backTo === "#kana" ? "Kana line" : "All lines"}</a>
       <div class="bhead"><h1>Kana trainer <span class="jp">練習</span></h1>
       <p class="why">Drill the characters until reading them is automatic. Weak and new characters come up more often.</p></div>
       <div class="card">

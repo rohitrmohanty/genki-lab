@@ -2,17 +2,31 @@
 
 A skill tree for learning practical Japanese from Genki I and its workbook, built as a tracker for a two-week trip to Japan.
 
-Five branches: Kana, Genki I grammar (L1 to L12), Say it on the trip, What they say to you, and Signs and kanji. Every node says why it matters, how to prove you have it, and what it does for you on the trip. Switch to Common mistakes to see the usual error for each node and how to fix it.
+It is laid out like a Japanese train map. Each branch is a line with its own colour and letter, and each node is a numbered station:
+
+| Line | Code | Colour |
+| --- | --- | --- |
+| Kana | K | green |
+| Genki I grammar (L1 to L12) | G | orange |
+| Say it on the trip | S | red |
+| What they say to you | L | blue |
+| Signs and kanji | R | purple |
+
+Every station says why it matters, how to prove you have it, and what it does for you on the trip. Switch to Common mistakes (the amber "service alerts" view) to see the usual error at each station and how to fix it.
 
 ## Using it
 
-Tap a node, read it, do the proof, then press Mark as done. Ticks are saved in your browser on that device. Use Backup and reset on the home page to copy your progress to another device. Set your trip date on the home page for a countdown and a lesson pace.
+Open a line, tap a station, read it, do the proof, then press Mark as passed. The "次は Next" tag shows the next station to work on. A station that needs one on another line shows "Change from" with that station's number. Opening a station shows it as a station sign, with the previous and next stations underneath, so you can step along the line.
 
-Locked nodes can still be ticked. The lock only shows that a prerequisite is not done yet.
+Marks are saved in your browser on that device. Use Backup and reset on the home page to copy your progress to another device. Set your trip date on the departure board for a countdown and a lesson pace.
+
+Stations you have not reached can still be marked. Reaching them only means their prerequisites are done.
+
+The page follows your phone's light or dark setting.
 
 ## Kana trainer
 
-Open it from the home page, the Kana branch, or the "Practise this in the trainer" button on a kana node (`#train`).
+Open it from the home page, the Kana line, or the "Practise this in the trainer" button on a kana node (`#train`).
 
 - **Script:** hiragana, katakana or both.
 - **Mode:** Tap (see kana, tap rōmaji), Type (see kana, type rōmaji; accepts spellings like si, tu, hu, zya) or Reverse (see rōmaji, tap kana).
@@ -26,17 +40,18 @@ Presets you can link to: `#train/h-basic`, `#train/h-marks`, `#train/h-combo`, `
 
 ## Edit the content
 
-Each branch is a file in `data/`. Open it on GitHub, press the pencil icon and change a node. Fields:
+Each line is a file in `data/`. Open it on GitHub, press the pencil icon and change a station. Stations are numbered in the order they appear in the file, so G01 is the first entry in `data/grammar.json`. Fields:
 
-- `id`: unique across all branches
-- `title`, `jp`: name and a short Japanese label
-- `requires`: ids that unlock this node (can point to other branches)
+- `id`: unique across all lines
+- `title`, `jp`: English name, and the Japanese shown big on the station sign
+- `requires`: ids that must be done first (can point to other lines)
 - `genki`: where it is in the book and workbook
 - `why`, `proof`, `trip`: the three main sections
 - `mistake`: `title`, `why`, `fix`, `proof` for the Common mistakes view
-- `glyphs` (optional): kanji shown big on the card
+- `glyphs` (optional): kanji shown on the station
+- `train` (optional): trainer presets for the Learn and Common mistakes views
 
-Branches are listed in `skills.json`.
+Lines are listed in `skills.json`, each with its `code` (the letter), `color`, and `ink` (the text colour on top of that colour).
 
 ## Edition note
 
@@ -52,4 +67,4 @@ Then open http://localhost:8000.
 
 ## Links
 
-Add a branch name to the address to open it, for example `#kanji`. Add `-mistakes` for the mistakes view, for example `#kanji-mistakes`, or `#mistakes` for the home page.
+Add a line's id to the address to open it, for example `#kanji`. Add `-mistakes` for the mistakes view, for example `#kanji-mistakes`, or `#mistakes` for the home page.
