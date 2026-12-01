@@ -84,13 +84,13 @@
       ],
       "genki": "Beyond Genki I: built from L3 verbs (食べません) and L4 あります/ありません. Workbook: reuse L3 and L4 patterns.",
       "why": "If you avoid anything for health, religious or personal reasons, short fixed sentences are far safer than improvising. Skip this node if you do not need it.",
-      "proof": "Write down your own 2 to 3 sentences, for example 肉を食べません and 〜アレルギーがあります. Have them checked by a teacher or a native speaker, and keep them in your phone.",
+      "proof": "Write down your own 2 to 3 sentences, for example 肉を食べません and 〜アレルギーがあります. Have your italki tutor check them, and keep them in your phone.",
       "trip": "Asking whether a dish contains something, and explaining what you cannot eat.",
       "mistake": {
         "title": "Hidden ingredients",
         "why": "Saying you do not eat meat often does not cover fish stock (だし) or pork fat in soups and sauces. The listener may not read it as including them.",
         "fix": "Name each thing you avoid, and say 魚も食べません if it applies. Show a written card as well as saying it.",
-        "proof": "Have a native speaker or teacher check your card and confirm that it covers what you need."
+        "proof": "Have your italki tutor read your card and confirm that it covers what you need."
       }
     },
     {
@@ -183,7 +183,7 @@
         "title": "Saying はい when you did not understand",
         "why": "はい also signals 'I'm listening', and staff may take it as agreement. You can end up agreeing to something you did not understand.",
         "fix": "If unsure, say すみません、もう一度お願いします rather than はい.",
-        "proof": "Practise with a recording, and use the repair phrase at least three times without saying はい first."
+        "proof": "In an italki lesson, ask your tutor to speak at normal speed, and use a repair phrase at least three times without saying はい first."
       }
     },
     {
@@ -195,13 +195,13 @@
       ],
       "genki": "Genki I: Lesson 1 (introductions), Lesson 5 (likes), Lesson 11 (hometowns, experiences). Workbook: L11 dialogues.",
       "why": "Hosts, hostel mates and bar staff will chat. Having a short script ready makes it easy to join in and keep going.",
-      "proof": "Prepare answers for the 8 most common questions (where are you from, how long are you staying, where have you been, what do you like). Say them aloud twice, then ask three questions back.",
+      "proof": "Prepare answers for the 8 most common questions (where are you from, how long are you staying, where have you been, what do you like). Then use them in an italki lesson, asking at least three questions back.",
       "trip": "日本は初めてです, 〜から来ました, 〜が好きです, 〜に行ったことがあります.",
       "mistake": {
         "title": "Repeating あなたは and not asking back",
         "why": "Answering and then going quiet ends the chat. Repeating あなたは sounds stiff.",
         "fix": "Ask back with 〜さんは？ using their name, or just 〜は？. Prepare two follow-up questions.",
-        "proof": "Hold a two-minute chat with a tutor, a language partner or a recording, asking at least three questions back."
+        "proof": "Hold a two-minute chat with your italki tutor, asking at least three questions back."
       }
     },
     {
@@ -239,6 +239,44 @@
         "why": "Many small places have only a few seats, and a group of four or five (plus a stroller) may not fit. Staff will say so quickly, and you may not catch it.",
         "fix": "Ask first: 四人ですが、大丈夫ですか. Learn to hear 満席 (full) and いっぱいです, and have a second option ready. Note that four people is よにん, not よんにん.",
         "proof": "Role-play being turned away and asking another place, without switching to English."
+      }
+    },
+    {
+      "id": "t-pay",
+      "title": "Paying: cash, cards and IC cards",
+      "jp": "お会計・支払い",
+      "requires": [
+        "t-numbers",
+        "g6-roberts-day"
+      ],
+      "genki": "Beyond Genki I, built from L2 (prices) and L6 (〜てもいいですか). Learn the rest as set phrases.",
+      "why": "Cards are accepted in far more places than they used to be, but small restaurants, temples, shrines and market stalls are often cash only. IC cards (Suica, PASMO, ICOCA) pay for trains, buses, convenience stores and vending machines, and can live in a phone wallet.",
+      "proof": "Say aloud: カードでもいいですか, 現金だけですか, Suicaでもいいですか, 一緒でお願いします, 別々でお願いします, レシートをください. Then role-play paying for four people at a counter, using both 現金で and カードで.",
+      "trip": "Every till, ticket machine and vending machine, and splitting a bill with your family (一緒 or 別々).",
+      "mistake": {
+        "title": "Assuming a card will work",
+        "why": "Cash-only places often show 現金のみ by the till, and it is easy to miss until you are paying. Staff also ask お支払いは？ (how will you pay?) and expect a quick answer.",
+        "fix": "Look for 現金のみ or card logos at the door, carry some cash every day, and answer お支払いは？ with 現金で or カードで.",
+        "proof": "Read five photos of payment signs and say whether a card would work, then answer お支払いは？ two ways."
+      }
+    },
+    {
+      "id": "t-taxi",
+      "title": "Taxis, addresses and luggage",
+      "jp": "タクシー・荷物",
+      "requires": [
+        "t-directions",
+        "g6-roberts-day"
+      ],
+      "genki": "Beyond Genki I, built from L6 (〜てください) and L11/L12 (〜たいんですが). Learn the rest as set phrases.",
+      "why": "With four or five people and suitcases, taxis and luggage forwarding save a lot of effort. Drivers rarely speak much English, so you give the destination in Japanese or show it written down. A standard taxi usually takes four passengers, so a group of five may need two taxis or a larger one.",
+      "proof": "Say aloud: 〜までお願いします, ここで止めてください, トランクを開けてください, 大きいタクシーはありますか, 荷物を〜ホテルに送りたいんですが. Then give your first hotel's name, and show its address in Japanese on your phone.",
+      "trip": "Taxi ranks at stations, the hotel desk for luggage forwarding (宅急便), and getting a family of five to a dinner booking.",
+      "mistake": {
+        "title": "Opening or closing the taxi door yourself",
+        "why": "The rear passenger door of a Japanese taxi is opened and closed by the driver. Pulling or slamming it is a very common first-day mistake.",
+        "fix": "Wait for the door to swing open, get in, and leave it for the driver to close. Do the same when you get out.",
+        "proof": "Explain to your family how taxi doors work, and say 〜までお願いします for your first ride, before you land."
       }
     }
   ]

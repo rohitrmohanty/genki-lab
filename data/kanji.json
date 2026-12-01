@@ -274,6 +274,46 @@
         "fix": "Learn the sign. Your group may qualify, but check who else needs it before sitting.",
         "proof": "Read five train-seat photos and say which seats are priority."
       }
+    },
+    {
+      "id": "k-menu",
+      "title": "Menu words",
+      "jp": "メニューの言葉",
+      "glyphs": "肉魚鶏豚牛卵麺丼定食辛",
+      "requires": [
+        "reading-menus",
+        "k5-everyday"
+      ],
+      "genki": "Beyond Genki I. 牛 is in Lesson 12 and 食 in Lesson 5; learn the rest as whole words.",
+      "why": "Menus mix kana with a small set of food kanji. Knowing the main meats, egg, noodles and dish types lets you choose a dish, or avoid one, without a translation app.",
+      "proof": "Read and give the meaning of: 肉, 魚, 鶏肉, 豚肉, 牛肉, 卵, 麺, 丼, 定食, 辛い, 大盛り, 並, おすすめ, 季節限定. Then read three real menu photos and pick a dish for each person in your family.",
+      "trip": "Restaurant menus, ticket machines at ramen and gyudon shops, and convenience-store labels.",
+      "mistake": {
+        "title": "Sitting down before buying a meal ticket",
+        "why": "Many ramen, soba and gyudon shops have a ticket machine (食券機) by the door. You pay there first and hand the ticket to staff. Learners sit down and wait to order.",
+        "fix": "Look for a machine at the entrance. If there is one, buy your tickets there, then give them to staff when you sit down.",
+        "proof": "Watch a video of a 食券機 being used and point out the buttons for a main dish, a large serving (大盛り) and an extra egg (卵)."
+      }
+    },
+    {
+      "id": "k-temples",
+      "title": "Temples, shrines and onsen",
+      "jp": "寺・神社・温泉",
+      "glyphs": "寺神社鳥居参拝温泉男湯女湯",
+      "requires": [
+        "k7-places",
+        "k-signs-rules"
+      ],
+      "genki": "Beyond Genki I. 社 is in Lesson 7, 男 and 女 in Lesson 5, 神 in Lesson 12; learn the rest as whole words.",
+      "why": "You will visit many temples and shrines, and maybe an onsen. The signs tell you where to go, what not to do, and which bath is yours.",
+      "proof": "Read: 寺, 神社, 鳥居, 参拝, お守り, 御朱印, 温泉, 男湯, 女湯, 撮影禁止, 土足禁止. Then tell your family the steps for praying at a shrine: offer a coin, bow twice, clap twice, bow once.",
+      "trip": "Temple and shrine gates, 撮影禁止 (no photos) inside halls, 土足禁止 (take your shoes off), and onsen curtains. Some onsen swap the men's and women's baths each day, so read the curtain every time rather than trusting its colour.",
+      "mistake": {
+        "title": "Clapping at a temple",
+        "why": "Bow twice, clap twice, bow once is for shrines (神社). At temples (寺) you put your hands together quietly and do not clap.",
+        "fix": "Check before you pray: a torii gate (鳥居) means a shrine, and 寺 or 院 in the name usually means a temple.",
+        "proof": "Look at six place names or photos, say temple or shrine for each, and how you would pray there."
+      }
     }
   ]
 }

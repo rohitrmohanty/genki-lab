@@ -55,7 +55,7 @@ Lines are listed in `skills.json`, each with its `code` (the letter), `color`, a
 
 ## Edition note
 
-Lesson names and grammar follow the Genki I third edition. The second edition has the same 12 lessons and the same kanji, but some grammar sits in different lessons, so check the references against your copy.
+Lesson names, grammar and kanji follow the Genki I third edition and its workbook. Proofs that need someone to listen or check assume an italki tutor.
 
 ## Run locally
 
