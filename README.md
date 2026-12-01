@@ -10,6 +10,20 @@ Tap a node, read it, do the proof, then press Mark as done. Ticks are saved in y
 
 Locked nodes can still be ticked. The lock only shows that a prerequisite is not done yet.
 
+## Kana trainer
+
+Open it from the home page, the Kana branch, or the "Practise this in the trainer" button on a kana node (`#train`).
+
+- **Script:** hiragana, katakana or both.
+- **Mode:** Tap (see kana, tap rōmaji), Type (see kana, type rōmaji; accepts spellings like si, tu, hu, zya) or Reverse (see rōmaji, tap kana).
+- **Characters:** pick basic rows one at a time, or add dakuten, combinations, extended katakana (ティ, ファ) or Look-alikes (さ/ち, シ/ツ, ソ/ン and others).
+
+Each character remembers its last six answers. The chart colours it strong (last four right), shaky or weak, and new and weak characters come up more often. Wrong options are chosen from look-alikes where possible, so you learn to tell them apart. After a session, "Drill these with their look-alikes" practises the misses together with the characters they get confused with.
+
+Ticking the "Say each character aloud" box uses your device's Japanese voice, if it has one.
+
+Presets you can link to: `#train/h-basic`, `#train/h-marks`, `#train/h-combo`, `#train/h-look`, `#train/k-basic`, `#train/k-ext`, `#train/k-look`. The tables and look-alike groups are at the top of `trainer.js`.
+
 ## Edit the content
 
 Each branch is a file in `data/`. Open it on GitHub, press the pencil icon and change a node. Fields:

@@ -14,13 +14,19 @@
         "why": "Several characters are near-twins: さ and ち, ぬ and め, わ, れ and ね, る and ろ. Learners read them correctly in a chart and then swap them in real words.",
         "fix": "Drill the twins in pairs, not in chart order. Write each pair side by side and say the sound as you write.",
         "proof": "Read 20 shuffled look-alike cards in a row with zero errors."
+      },
+      "train": {
+        "learn": "h-basic",
+        "mistake": "h-look"
       }
     },
     {
       "id": "hiragana-marks",
       "title": "Dakuten, handakuten and small kana",
       "jp": "がぱ・ゃゅょ・っ",
-      "requires": ["hiragana-basic"],
+      "requires": [
+        "hiragana-basic"
+      ],
       "genki": "Genki I: Writing System (Lesson 0). Workbook: hiragana with marks, combinations and small っ.",
       "why": "This gets you from 46 sounds to every sound in the language, including voiced sounds (が, ざ, だ, ば), ぱ, combined sounds like きょ, and the pause in きっぷ.",
       "proof": "Read and write ぎょう, じゃ, ちゃ, がっこう and きっぷ without checking. Then read the Lesson 1 dialogue aloud in hiragana.",
@@ -30,13 +36,19 @@
         "why": "Size changes the word. きて and きって are different words, and きよう and きょう are different words. Learners read the small kana as full-size ones.",
         "fix": "Say the small っ as a one-beat silence before the next consonant. Say ゃゅょ as part of the previous sound, not as a new beat.",
         "proof": "Write five minimal pairs (for example きて and きって, びょういん and びよういん) and read them aloud so a listener can hear the difference."
+      },
+      "train": {
+        "learn": "h-marks",
+        "mistake": "h-combo"
       }
     },
     {
       "id": "long-vowels",
       "title": "Long vowels and double sounds",
       "jp": "おとうさん・おばあさん",
-      "requires": ["hiragana-marks"],
+      "requires": [
+        "hiragana-marks"
+      ],
       "genki": "Genki I: Writing System (Lesson 0), pronunciation section. Workbook: pronunciation and listening in Lesson 0.",
       "why": "Vowel length is part of the word. If you shorten it, people hear a different word.",
       "proof": "In the Genki audio, pick ten words with long vowels. Say each and record yourself. Compare with the audio and fix any you shorten.",
@@ -52,7 +64,9 @@
       "id": "katakana-basic",
       "title": "Katakana: the 46 sounds",
       "jp": "カタカナ",
-      "requires": ["hiragana-basic"],
+      "requires": [
+        "hiragana-basic"
+      ],
       "genki": "Genki I: Lesson 2 Reading & Writing. Workbook: katakana practice.",
       "why": "Katakana is how foreign words, many food and drink names, and most brand names are written. Menus lean on it heavily.",
       "proof": "Write the full chart from memory. Read shuffled katakana cards aloud with no stops.",
@@ -62,13 +76,20 @@
         "why": "シ and ツ, ソ and ン are the classic traps. They differ in stroke direction, which you only notice when you write them.",
         "fix": "Drill シ/ツ and ソ/ン by writing them. Remember that シ and ソ have the strokes pointing sideways, and ツ and ン point up.",
         "proof": "Read 20 shuffled シ/ツ/ソ/ン cards with zero errors."
+      },
+      "train": {
+        "learn": "k-basic",
+        "mistake": "k-look"
       }
     },
     {
       "id": "katakana-extended",
       "title": "Extended katakana and the long mark ー",
       "jp": "ー・ティ・ファ",
-      "requires": ["katakana-basic", "hiragana-marks"],
+      "requires": [
+        "katakana-basic",
+        "hiragana-marks"
+      ],
       "genki": "Genki I: Lesson 2 Reading & Writing, extended katakana. Workbook: katakana words.",
       "why": "Foreign words need sounds that standard kana lack (ティ, ファ, ウィ) and use ー to mark a long vowel. You need these to read real menus.",
       "proof": "Read ビール, コーヒー, パーティー, ファミリーレストラン and ハンバーガー without hesitation.",
@@ -78,13 +99,19 @@
         "why": "ー lengthens the previous vowel. Skipping it turns コーヒー into something nobody recognises.",
         "fix": "Say the previous vowel for two beats. Say コーヒー as 'koo-hii'.",
         "proof": "Read 10 katakana words with ー aloud and check them against the Genki audio or a dictionary's audio."
+      },
+      "train": {
+        "learn": "k-ext"
       }
     },
     {
       "id": "reading-menus",
       "title": "Read real menus and signs",
       "jp": "メニューを読む",
-      "requires": ["katakana-extended", "long-vowels"],
+      "requires": [
+        "katakana-extended",
+        "long-vowels"
+      ],
       "genki": "Beyond the book: apply Lesson 0 to 2 reading to real photos.",
       "why": "This is the first time kana works as a travel tool. It turns the writing system from a chart into something you can use at the table.",
       "proof": "Take 5 photos of Japanese menus or convenience-store shelves from Google Maps or a recipe site. Read every item aloud and guess at least half the meanings.",
