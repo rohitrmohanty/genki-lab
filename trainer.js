@@ -150,12 +150,22 @@
       if (picks.some(p => p === c || collide(p, c))) return;
       picks.push(c);
     };
-    shuffle((LOOK[target.id] || []).map(id => BY_ID[id])).slice(0, 2).forEach(tryAdd);
-    shuffle(ITEMS.filter(i => i.script === target.script && i.set === target.set)).slice(0, 3).forEach(tryAdd);
+    // Prefer characters you chose to practise, so early rows are not padded with kana you have not met yet.
+    const look = shuffle((LOOK[target.id] || []).map(id => BY_ID[id]));
+    const inPool = c => pool.indexOf(c) >= 0;
+    look.filter(inPool).slice(0, 2).forEach(tryAdd);
+    shuffle(pool.filter(i => i.set === target.set)).slice(0, 2).forEach(tryAdd);
     shuffle(pool.slice()).forEach(tryAdd);
+    look.forEach(tryAdd);
+    shuffle(ITEMS.filter(i => i.script === target.script && i.set === target.set)).forEach(tryAdd);
     shuffle(ITEMS.filter(i => i.script === target.script)).forEach(tryAdd);
     return shuffle(picks);
   }
+
+  // ぢ and づ are read "ji" and "zu", the same as じ and ず, so they make misleading Reverse prompts.
+  const isRare = it => ["ぢ", "づ"].indexOf(toHira(it.kana)) >= 0;
+  // Correct answers slower than this are listed as "slow" after a round.
+  const SLOW_MS = { tap: 3000, rev: 3000, type: 5000 };
 
   // ---------- speech ----------
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
@@ -284,7 +294,9 @@
     session = {
       pool, custom, len: cfg().len, asked: 0, right: 0, start: Date.now(), missed: {}, recent: [],
       target: null, locked: false, mode: cfg().mode,
-      both: new Set(pool.map(p => p.script)).size > 1
+      both: new Set(pool.map(p => p.script)).size > 1,
+      lookOnly: !custom && cfg().sets.length === 1 && cfg().sets[0] === "look",
+      due: [], times: [], shownAt: 0
     };
     const typing = session.mode === "type";
     app.innerHTML = `
@@ -294,7 +306,7 @@
         <div id="qprompt" class="qprompt"></div>
         <div id="qhint" class="small"></div>
         ${typing
-          ? '<form id="qform" autocomplete="off"><input id="qin" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Rōmaji"><button type="submit">Check</button></form>'
+          ? '<form id="qform" autocomplete="off"><input id="qin" type="text" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Rōmaji"><button type="submit">Check</button></form>'
           : '<div id="qopts" class="qopts"></div>'}
         <div id="qfb" class="qfb"></div>
         <button id="qnext" class="act" hidden>Next</button>
@@ -308,7 +320,9 @@
         if (session.locked) { next(); return; }
         const v = $("qin").value.trim().toLowerCase().replace(/\s+/g, "");
         if (!v) return;
-        finish(session.target.ok.indexOf(v) >= 0, v);
+        const t = session.target;
+        // A Japanese keyboard turns "ka" into か as you type, so accept the kana itself too.
+        finish(t.ok.indexOf(v) >= 0 || toHira(v) === toHira(t.kana), v);
       };
     }
     next();
@@ -318,7 +332,15 @@
     const s = session;
     if (!s || !$("qprompt")) { session = null; return; }
     if (s.len && s.asked >= s.len) { showResults(); return; }
-    const t = pick(s.pool, s.recent, ctx.state.kana);
+    // A missed character comes back three questions later, before it fades.
+    let t = null;
+    const di = s.due.findIndex(d => d.at <= s.asked);
+    if (di >= 0) { t = BY_ID[s.due[di].id]; s.due.splice(di, 1); }
+    if (!t) {
+      let pool = s.pool;
+      if (s.mode === "rev") { const p = pool.filter(i => !isRare(i)); if (p.length) pool = p; }
+      t = pick(pool, s.recent, ctx.state.kana);
+    }
     s.recent.push(t.id);
     const win = Math.min(4, s.pool.length - 1);
     while (s.recent.length > win) s.recent.shift();
@@ -350,13 +372,19 @@
         finish(right, s.mode === "rev" ? `${o.kana} (${o.roma})` : `${o.roma} (${o.kana})`);
       });
     }
+    s.shownAt = Date.now();
     updateProg();
   }
 
   function finish(correct, picked) {
     const s = session, t = s.target;
     s.locked = true; s.asked++;
-    if (correct) s.right++; else s.missed[t.id] = (s.missed[t.id] || 0) + 1;
+    s.times.push({ id: t.id, ms: Date.now() - s.shownAt, ok: correct });
+    if (correct) s.right++;
+    else {
+      s.missed[t.id] = (s.missed[t.id] || 0) + 1;
+      if (!s.due.some(d => d.id === t.id)) s.due.push({ id: t.id, at: s.asked + 3 });
+    }
     const stats = ctx.state.kana;
     const rec = stats[t.id] || (stats[t.id] = { h: "", n: 0 });
     rec.h = (rec.h + (correct ? "1" : "0")).slice(-6); rec.n++;
@@ -401,21 +429,38 @@
     const secs = Math.max(1, Math.round((Date.now() - s.start) / 1000));
     const missed = Object.keys(s.missed).map(id => BY_ID[id]).sort((a, b) => s.missed[b.id] - s.missed[a.id]);
     const perfect = s.asked >= 20 && s.right === s.asked;
-    // Drill the misses together with their look-alikes, so you practise telling them apart.
+    // Answer time only counts from showing the character to answering, not the feedback pauses.
+    const avg = s.times.reduce((a, x) => a + x.ms, 0) / Math.max(1, s.times.length) / 1000;
+    // Slow: right, but slower than reading should be. Each character's slowest correct answer, slowest first.
+    const slowest = {};
+    s.times.forEach(x => { if (x.ok && !s.missed[x.id] && x.ms > SLOW_MS[s.mode] && !(slowest[x.id] > x.ms)) slowest[x.id] = x.ms; });
+    const slow = Object.keys(slowest).sort((a, b) => slowest[b] - slowest[a]).slice(0, 6).map(id => BY_ID[id]);
+    // Drill the misses with their look-alikes, so you practise telling them apart, plus the slow ones.
     const drill = [];
-    missed.forEach(it => [it.id].concat(LOOK[it.id] || []).forEach(id => { if (drill.indexOf(BY_ID[id]) < 0) drill.push(BY_ID[id]); }));
+    const addD = it => { if (it && drill.indexOf(it) < 0) drill.push(it); };
+    missed.forEach(it => [it.id].concat(LOOK[it.id] || []).forEach(id => addD(BY_ID[id])));
+    slow.forEach(addD);
+
+    let note = "";
+    if (perfect && s.lookOnly) note = "No mistakes in 20 or more look-alikes. That meets the Common mistakes proof, so you can mark it fixed.";
+    else if (perfect && s.mode === "type") note = "No mistakes in 20 or more, recalling each sound yourself. That covers the reading part of the station's proof.";
+    else if (perfect) note = "No mistakes in 20 or more. Try Type mode next: recalling the sound yourself is harder than picking it from four.";
+
+    const pill = (it, extra) => `<button class="pill" data-say="${it.kana}"><span class="kana">${it.kana}</span> ${it.roma}${extra || ""}</button>`;
 
     app.innerHTML = `
       <div class="bhead"><h1>${perfect ? "Clean run" : "Done"}</h1></div>
       <div class="card" style="text-align:center">
         <div class="big">${s.right} / ${s.asked}</div>
-        <div class="small" style="margin-top:8px">${fmt(secs)} · ${(secs / s.asked).toFixed(1)} s per character</div>
-        ${perfect ? '<p class="desc">No mistakes in 20 or more. That meets the shuffled-cards proof for this set, so you can tick the node.</p>' : ""}
+        <div class="small" style="margin-top:8px">${fmt(secs)} · ${avg.toFixed(1)} s average answer</div>
+        ${note ? `<p class="desc">${note}</p>` : ""}
       </div>
-      ${missed.length ? `<div class="card"><h2>To work on</h2><div class="pills">${missed.map(it =>
-        `<button class="pill" data-say="${it.kana}"><span class="kana">${it.kana}</span> ${it.roma}${s.missed[it.id] > 1 ? " ×" + s.missed[it.id] : ""}</button>`).join("")}</div></div>
-        <button class="act" id="rdrill">Drill these with their look-alikes</button>` : ""}
-      <button class="act ${missed.length ? "undo" : ""}" id="ragain">Go again</button>
+      ${missed.length || slow.length ? `<div class="card"><h2>To work on</h2>
+        ${missed.length ? `<div class="lbl">Missed</div><div class="pills">${missed.map(it => pill(it, s.missed[it.id] > 1 ? " ×" + s.missed[it.id] : "")).join("")}</div>` : ""}
+        ${slow.length ? `<div class="lbl">Right but slow</div><div class="pills">${slow.map(it => pill(it, ` · ${(slowest[it.id] / 1000).toFixed(1)}s`)).join("")}</div>` : ""}
+        </div>
+        <button class="act" id="rdrill">${missed.length ? "Drill these with their look-alikes" : "Drill the slow ones"}</button>` : ""}
+      <button class="act ${missed.length || slow.length ? "undo" : ""}" id="ragain">Go again</button>
       <button class="act undo" id="rsetup">Change settings</button>`;
     if ($("rdrill")) $("rdrill").onclick = () => start(drill);
     $("ragain").onclick = () => start(s.custom);

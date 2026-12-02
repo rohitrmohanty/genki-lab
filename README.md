@@ -32,7 +32,11 @@ Open it from the home page, the Kana line, or the "Practise this in the trainer"
 - **Mode:** Tap (see kana, tap rōmaji), Type (see kana, type rōmaji; accepts spellings like si, tu, hu, zya) or Reverse (see rōmaji, tap kana).
 - **Characters:** pick basic rows one at a time, or add dakuten, combinations, extended katakana (ティ, ファ) or Look-alikes (さ/ち, シ/ツ, ソ/ン and others).
 
-Each character remembers its last six answers. The chart colours it strong (last four right), shaky or weak, and new and weak characters come up more often. Wrong options are chosen from look-alikes where possible, so you learn to tell them apart. After a session, "Drill these with their look-alikes" practises the misses together with the characters they get confused with.
+Each character remembers its last six answers. The chart colours it strong (last four right), shaky or weak, and new and weak characters come up more often. A character you miss comes back three questions later in the same round. Wrong options come from the characters you chose to practise, look-alikes first, so you learn to tell them apart without being shown kana you have not met yet.
+
+After a round you see your average answer time (from the character appearing to your answer), what you missed, and what you got right but slowly (over 3 seconds, or 5 in Type mode). "Drill these" practises the misses with their look-alikes, plus the slow ones.
+
+Type mode also accepts the kana itself, so a Japanese phone keyboard that turns "ka" into か is fine. Reverse mode never asks for ぢ or づ, because their rōmaji ("ji", "zu") is the same as じ and ず.
 
 Ticking the "Say each character aloud" box uses your device's Japanese voice, if it has one.
 
