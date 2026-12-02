@@ -48,6 +48,7 @@
   body.mistakes { --accent: var(--warn) !important; --on-accent: var(--warn-ink) !important; }
 
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
@@ -266,6 +267,13 @@
   .qopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
   .opt { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 6px; font-size: 22px; min-height: 64px; }
   .opt.kana { font-size: 34px; }
+  .qprompt.word { font-size: clamp(30px, 12vw, 60px); line-height: 1.8; overflow-wrap: anywhere; }
+  .qprompt.word.roma { font-size: clamp(26px, 9vw, 44px); line-height: 2.2; }
+  .opt.w { font-size: 18px; overflow-wrap: anywhere; padding: 12px 8px; }
+  .opt.w.kana { font-size: 22px; }
+  .wgrid { display: flex; flex-wrap: wrap; gap: 5px; }
+  .cell.wcell { min-height: 0; padding: 5px 10px 4px; text-align: left; }
+  .cell.wcell b { font-size: 17px; font-weight: 500; }
   .opt.right { background: rgba(40, 170, 90, .22); border-color: var(--good); }
   .opt.wrong { background: rgba(214, 48, 40, .2); border-color: var(--bad); }
   #qform { display: flex; gap: 8px; margin-top: 18px; }

@@ -36,6 +36,14 @@ Each character remembers its last six answers. The chart colours it strong (last
 
 After a round you see your average answer time (from the character appearing to your answer), what you missed, and what you got right but slowly (over 3 seconds, or 5 in Type mode). "Drill these" practises the misses with their look-alikes, plus the slow ones.
 
+### Words
+
+Switch Practise to Words for 93 short words (Genki I vocabulary and words you will see on the trip) that train what single characters can't: the small っ (きっぷ), long vowels (とうきょう, コーヒー) and small ゃゅょ (びょういん). Filter by All words, Small tsu, Long vowels or Combinations, in hiragana, katakana or both.
+
+Wrong options are the same word with one change a learner would make: the っ dropped, a long vowel shortened, a small ゃ written big (びょういん and びよういん), or one kana swapped. Reverse mode shows the rōmaji and meaning and asks for the kana spelling. Rōmaji spells long vowels out (とう is tou, コー is koo). In Type mode you can also write ō or ô, and ー as a hyphen (ko-hi-). Shortening a long vowel (tokyo for とうきょう) is marked wrong, because that is the mistake being trained.
+
+The Kana stations link to matching word drills: K02's mistake, K03, K05's mistake and K06. The word list is at the top of the words section in `trainer.js`, one `kana|meaning` per entry.
+
 Type mode also accepts the kana itself, so a Japanese phone keyboard that turns "ka" into か is fine. Reverse mode never asks for ぢ or づ, because their rōmaji ("ji", "zu") is the same as じ and ず.
 
 Ticking the "Say each character aloud" box uses your device's Japanese voice, if it has one.

@@ -39,7 +39,7 @@
       },
       "train": {
         "learn": "h-marks",
-        "mistake": "h-combo"
+        "mistake": "w-small"
       }
     },
     {
@@ -58,6 +58,10 @@
         "why": "English habits shorten them: おばさん (aunt) and おばあさん (grandmother) are different words, and so are ここ and こうこう.",
         "fix": "Hold the vowel for two beats, as if tapping the table twice. Compare minimal pairs aloud.",
         "proof": "Say 10 minimal pairs to your italki tutor and ask which word they heard each time."
+      },
+      "train": {
+        "learn": "w-long",
+        "mistake": "w-long-rev"
       }
     },
     {
@@ -101,7 +105,8 @@
         "proof": "Read 10 katakana words with ー aloud and check them against the Genki audio or a dictionary's audio."
       },
       "train": {
-        "learn": "k-ext"
+        "learn": "k-ext",
+        "mistake": "w-kata-long"
       }
     },
     {
@@ -121,6 +126,9 @@
         "why": "Many katakana words changed meaning: マンション is an apartment, コンセント is a power outlet, ガソリンスタンド is a petrol station and バイキング is a buffet.",
         "fix": "Keep a short list of gairaigo false friends. Learn the ones that matter for travel, such as コンセント and バイキング.",
         "proof": "Look up 10 katakana words from your menu photos and write what they actually mean."
+      },
+      "train": {
+        "learn": "w-kata"
       }
     }
   ]

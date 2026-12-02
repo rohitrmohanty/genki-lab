@@ -41,13 +41,18 @@
 
   const ROWS = Object.keys(BASIC);
   const PRESETS = {
-    "h-basic": { script: "h", sets: ROWS.slice() },
-    "h-marks": { script: "h", sets: ["daku", "combo"] },
-    "h-combo": { script: "h", sets: ["combo"] },
-    "h-look": { script: "h", sets: ["look"], mode: "rev" },
-    "k-basic": { script: "k", sets: ROWS.slice() },
-    "k-ext": { script: "k", sets: ["ext", "daku", "combo"] },
-    "k-look": { script: "k", sets: ["look"], mode: "rev" }
+    "h-basic": { what: "chars", script: "h", sets: ROWS.slice() },
+    "h-marks": { what: "chars", script: "h", sets: ["daku", "combo"] },
+    "h-combo": { what: "chars", script: "h", sets: ["combo"] },
+    "h-look": { what: "chars", script: "h", sets: ["look"], mode: "rev" },
+    "k-basic": { what: "chars", script: "k", sets: ROWS.slice() },
+    "k-ext": { what: "chars", script: "k", sets: ["ext", "daku", "combo"] },
+    "k-look": { what: "chars", script: "k", sets: ["look"], mode: "rev" },
+    "w-small": { what: "words", script: "h", wsets: ["sokuon", "combo"] },
+    "w-long": { what: "words", script: "b", wsets: ["long"], mode: "tap" },
+    "w-long-rev": { what: "words", script: "b", wsets: ["long"], mode: "rev" },
+    "w-kata": { what: "words", script: "k", wsets: ["all"] },
+    "w-kata-long": { what: "words", script: "k", wsets: ["long", "sokuon"] }
   };
 
   const toKata = s => s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
@@ -104,6 +109,202 @@
     });
   }));
 
+  // ---------- words ----------
+  // Short words for the things single characters can't train: small っ, long vowels and small ゃゅょ.
+  // Mostly Genki I vocabulary and words you will see on the trip. Format: kana|meaning
+  const WORDS = [
+    // hiragana: small っ
+    "きっぷ|ticket", "きって|stamp", "がっこう|school", "ちょっと|a little", "まっすぐ|straight ahead",
+    "いってきます|I'm off", "ざっし|magazine", "みっつ|three (things)", "いっしょ|together", "けっこうです|no, thank you",
+    "ほっかいどう|Hokkaido",
+    // hiragana: long vowels
+    "とうきょう|Tokyo", "きょうと|Kyoto", "おおさか|Osaka", "せんせい|teacher", "えいご|English", "ありがとう|thank you",
+    "おはよう|good morning", "おばあさん|grandmother", "おばさん|aunt", "おじいさん|grandfather", "おじさん|uncle",
+    "おかあさん|mother", "おとうさん|father", "おねえさん|older sister", "おにいさん|older brother", "ゆうめい|famous",
+    "くうこう|airport", "おいしい|delicious", "だいじょうぶ|it's fine",
+    // hiragana: small ゃゅょ
+    "びょういん|hospital", "びよういん|beauty salon", "ぎゅうにゅう|milk", "しゅくだい|homework", "しゃしん|photo",
+    "でんしゃ|train", "じてんしゃ|bicycle", "りょかん|Japanese inn", "りょこう|trip", "おちゃ|tea", "ぎょうざ|gyoza",
+    "ちゅうもん|order (food)",
+    // hiragana: everyday
+    "すみません|excuse me", "ほんや|bookshop", "いくら|how much", "ごはん|rice, meal", "やさい|vegetables",
+    "たまご|egg", "さかな|fish", "おゆ|hot water", "みず|water", "えき|station", "でんわ|phone", "べつべつ|separately",
+    // katakana
+    "コーヒー|coffee", "ビール|beer", "ラーメン|ramen", "ホテル|hotel", "タクシー|taxi", "バス|bus", "メニュー|menu",
+    "トイレ|toilet", "エレベーター|lift", "エスカレーター|escalator", "コンビニ|convenience store", "カード|card",
+    "レシート|receipt", "チケット|ticket", "ベッド|bed", "コップ|glass, cup", "ジュース|juice", "ケーキ|cake",
+    "パン|bread", "カレー|curry", "ハンバーガー|hamburger", "パーティー|party", "ファミリーマート|FamilyMart",
+    "フォーク|fork", "ティッシュ|tissue", "スーツケース|suitcase", "ベビーカー|stroller", "シャワー|shower",
+    "チェックイン|check-in", "チェックアウト|check-out", "レストラン|restaurant", "デパート|department store",
+    "スーパー|supermarket", "ショッピング|shopping", "コインロッカー|coin locker", "パスポート|passport",
+    "バッグ|bag", "キャンセル|cancel", "タオル|towel"
+  ];
+  const VOWELS = "aiueo";
+  const MACRON = { a: "ā", i: "ī", u: "ū", e: "ē", o: "ō" };
+  const SMALL = "ゃゅょぁぃぅぇぉャュョァィゥェォ";
+  const charItem = k => BY_ID["h:" + k] || BY_ID["k:" + k];
+  // A hiragana vowel after a unit ending in this vowel makes it long: とう, おお, せい, ねえ, しい.
+  const LONG_AFTER = { "う": "ou", "お": "o", "あ": "a", "い": "ie", "え": "e" };
+
+  // Splits a kana word into sound units, each with the rōmaji spellings it accepts. The first spelling is
+  // the one shown: long vowels are spelled out (とう = tou, コー = koo), so the rōmaji mirrors the kana.
+  function tokenize(word) {
+    const raw = [];
+    const ch = Array.from(word);
+    for (let i = 0; i < ch.length; i++) {
+      const c = ch[i], n = ch[i + 1];
+      if (n && SMALL.indexOf(n) >= 0) {
+        const it = charItem(c + n); if (!it) return null;
+        raw.push({ k: c + n, sp: it.ok.slice(), combo: true }); i++; continue;
+      }
+      if (c === "っ" || c === "ッ") { raw.push({ k: c, sokuon: true }); continue; }
+      if (c === "ー") { raw.push({ k: c, bar: true }); continue; }
+      const it = charItem(c); if (!it) return null;
+      raw.push({ k: c, sp: it.ok.slice() });
+    }
+    // small っ doubles the next consonant (きっぷ = kippu, まっちゃ = matcha or maccha)
+    const a = [];
+    for (let i = 0; i < raw.length; i++) {
+      const u = raw[i];
+      if (u.sokuon) {
+        const n = raw[i + 1];
+        if (!n || !n.sp || VOWELS.indexOf(n.sp[0][0]) >= 0 || n.k === "ん" || n.k === "ン") return null;
+        const sp = [];
+        n.sp.forEach(s => { if (s.indexOf("ch") === 0) sp.push("t" + s); sp.push(s[0] + s); });
+        a.push({ k: u.k + n.k, sp, combo: n.combo, sokuon: true }); i++; continue;
+      }
+      a.push(u);
+    }
+    // long vowels: ー, or a matching hiragana vowel
+    const out = [];
+    for (let i = 0; i < a.length; i++) {
+      const u = a[i], n = a[i + 1];
+      if (u.bar) return null;
+      const v = u.sp[0].slice(-1);
+      if (n && VOWELS.indexOf(v) >= 0 && (n.bar || (LONG_AFTER[n.k] && LONG_AFTER[n.k].indexOf(v) >= 0))) {
+        const add = n.bar ? v : charItem(n.k).roma;
+        const sp = [];
+        u.sp.forEach(s => {
+          sp.push(s + add);
+          if (n.bar) sp.push(s + "-");
+          if (VOWELS.indexOf(s.slice(-1)) >= 0) sp.push(s.slice(0, -1) + MACRON[v]);
+        });
+        out.push({ k: u.k + n.k, sp, combo: u.combo, sokuon: u.sokuon, long: true }); i++; continue;
+      }
+      out.push(u);
+    }
+    // ん before a vowel or y is shown as n' (ほんや = hon'ya); n, nn and n' are all accepted
+    out.forEach((u, i) => {
+      if (u.k !== "ん" && u.k !== "ン") return;
+      const n = out[i + 1];
+      u.sp = ["n", "nn", "n'"];
+      if (n && /^[aiueoy]/.test(n.sp[0])) u.sp = ["n'", "n", "nn"];
+    });
+    return out;
+  }
+  const display = units => units.map(u => u.sp[0]).join("");
+
+  // Checks typed rōmaji against the units, allowing any accepted spelling for each unit.
+  function matchTyped(units, raw) {
+    const s = raw.toLowerCase().normalize("NFC").replace(/[\s.]/g, "").replace(/[’`]/g, "'")
+      .replace(/â/g, "ā").replace(/î/g, "ī").replace(/û/g, "ū").replace(/ê/g, "ē").replace(/ô/g, "ō");
+    const memo = {};
+    const go = (i, p) => {
+      if (i === units.length) return p === s.length;
+      const key = i + "," + p;
+      if (key in memo) return memo[key];
+      let r = false;
+      for (const sp of units[i].sp) if (s.startsWith(sp, p) && go(i + 1, p + sp.length)) { r = true; break; }
+      return (memo[key] = r);
+    };
+    return go(0, 0);
+  }
+
+  const WITEMS = [];
+  WORDS.forEach(line => {
+    const [kana, en] = line.split("|");
+    const units = tokenize(kana);
+    if (!units) { if (window.console) console.warn("Kana trainer: can't read word " + kana); return; }
+    const feats = [];
+    if (units.some(u => u.sokuon)) feats.push("sokuon");
+    if (units.some(u => u.long)) feats.push("long");
+    if (units.some(u => u.combo)) feats.push("combo");
+    const it = { id: "w:" + kana, kana, en, units, roma: display(units), feats, word: true,
+      script: /[ァ-ヶー]/.test(kana) ? "k" : "h" };
+    WITEMS.push(it); BY_ID[it.id] = it;
+  });
+
+  // Wrong options for a word: the same word with one small change a learner would make.
+  const DAKU_PAIRS = "かがきぎくぐけげこごさざしじすずせぜそぞただてでとどはばひびふぶへべほぼはぱひぴふぷへぺほぽばぱびぴぶぷべぺぼぽ";
+  const SWAP = {};
+  for (let i = 0; i < DAKU_PAIRS.length; i += 2) {
+    [[DAKU_PAIRS[i], DAKU_PAIRS[i + 1]], [toKata(DAKU_PAIRS[i]), toKata(DAKU_PAIRS[i + 1])]].forEach(([x, y]) => {
+      (SWAP[x] = SWAP[x] || []).push(y); (SWAP[y] = SWAP[y] || []).push(x);
+    });
+  }
+  const BIG = { "ゃ": "や", "ゅ": "ゆ", "ょ": "よ", "ャ": "ヤ", "ュ": "ユ", "ョ": "ヨ" };
+  const LONG_KANA = { a: "あ", i: "い", u: "う", e: "い", o: "う" };
+
+  function mutations(word) {
+    const ch = Array.from(word), kata = /[ァ-ヶー]/.test(word), out = [];
+    const put = (arr, type) => {
+      const w = arr.join("");
+      if (w !== word && !/[ぢづヂヅ]/.test(w) && tokenize(w)) out.push({ w, type });
+    };
+    const roma = c => { const it = charItem(c); return it ? it.roma : ""; };
+    const without = i => ch.slice(0, i).concat(ch.slice(i + 1));
+    const withAt = (i, s) => ch.slice(0, i).concat([s], ch.slice(i));
+    const swapAt = (i, s) => ch.slice(0, i).concat([s], ch.slice(i + 1));
+    // rōmaji of the sound ending at position i (a small ゃ belongs with the kana before it)
+    const romaAt = i => i < 0 ? "" : (SMALL.indexOf(ch[i]) >= 0 ? roma((ch[i - 1] || "") + ch[i]) : roma(ch[i]));
+    ch.forEach((c, i) => {
+      const prev = ch[i - 1], next = ch[i + 1], pv = romaAt(i - 1).slice(-1);
+      const small = SMALL.indexOf(c) >= 0;
+      if (c === "っ" || c === "ッ") put(without(i), "sokuon-");
+      if (c === "ー") put(without(i), "long-");
+      if (LONG_AFTER[c] && !kata && pv && LONG_AFTER[c].indexOf(pv) >= 0 && SMALL.indexOf(next || "") < 0) put(without(i), "long-");
+      if (BIG[c]) put(swapAt(i, BIG[c]), "combo-");
+      if (c === "ん" || c === "ン") put(without(i), "n");
+      (SWAP[c] || []).forEach(s => put(swapAt(i, s), "dakuten"));
+      const lk = (LOOK[(kata ? "k:" : "h:") + c] || []).map(id => BY_ID[id].kana);
+      lk.forEach(s => put(swapAt(i, s), "look"));
+      // add a small っ before a consonant
+      const r = romaAt(i);
+      if (i > 0 && !small && r && VOWELS.indexOf(r[0]) < 0 && r[0] !== "n" && !"っッーん".includes(prev) &&
+          (kata ? "kstpcgdbf" : "kstpc").indexOf(r[0]) >= 0) put(withAt(i, kata ? "ッ" : "っ"), "sokuon+");
+      // lengthen a vowel
+      const v = r.slice(-1);
+      const isExtension = LONG_AFTER[c] && !kata && pv && LONG_AFTER[c].indexOf(pv) >= 0;
+      if (r && !isExtension && VOWELS.indexOf(v) >= 0 && SMALL.indexOf(next || "") < 0 && next !== "ー" && !(next && LONG_AFTER[next] && LONG_AFTER[next].indexOf(v) >= 0))
+        put(withAt(i + 1, kata ? "ー" : LONG_KANA[v]), "long+");
+      // a combo written big, or big written as a combo (きや ↔ きゃ)
+      if (next && BIG[next] === undefined && Object.keys(BIG).some(k => BIG[k] === next) && r.slice(-1) === "i")
+        put(swapAt(i + 1, Object.keys(BIG).find(k => BIG[k] === next)), "combo+");
+    });
+    return out;
+  }
+
+  function wordOptions(t, mode) {
+    const picks = [{ kana: t.kana, roma: t.roma }];
+    const add = w => {
+      if (!w || picks.length >= 4) return;
+      const u = tokenize(w); if (!u) return;
+      const r = display(u);
+      if (picks.some(p => p.kana === w || p.roma === r)) return;
+      picks.push({ kana: w, roma: r });
+    };
+    const muts = mutations(t.kana);
+    const byType = {};
+    shuffle(muts).forEach(m => (byType[m.type] = byType[m.type] || []).push(m.w));
+    // first the mistake this word is about (dropping its っ, shortening its long vowel, writing its ゃ big)
+    t.feats.forEach(f => add((byType[f + "-"] || [])[0]));
+    // then one "adding" mistake and anything else
+    add((byType["sokuon+"] || [])[0]); add((byType["long+"] || [])[0]);
+    muts.forEach(m => add(m.w));
+    shuffle(WITEMS.filter(x => x !== t && x.script === t.script)).forEach(x => add(x.kana));
+    return shuffle(picks);
+  }
+
   // ---------- scoring ----------
   // Each character keeps its last six answers as a string of 1s and 0s.
   function level(rec) {
@@ -129,6 +330,10 @@
 
   function buildPool(c) {
     const scripts = c.script === "b" ? ["h", "k"] : [c.script];
+    if (c.what === "words") {
+      const all = c.wsets.indexOf("all") >= 0;
+      return WITEMS.filter(w => scripts.indexOf(w.script) >= 0 && (all || w.feats.some(f => c.wsets.indexOf(f) >= 0)));
+    }
     const look = c.sets.indexOf("look") >= 0;
     return ITEMS.filter(it => scripts.indexOf(it.script) >= 0 && (c.sets.indexOf(it.set) >= 0 || (look && LOOK[it.id])));
   }
@@ -166,6 +371,7 @@
   const isRare = it => ["ぢ", "づ"].indexOf(toHira(it.kana)) >= 0;
   // Correct answers slower than this are listed as "slow" after a round.
   const SLOW_MS = { tap: 3000, rev: 3000, type: 5000 };
+  const SLOW_MS_WORDS = { tap: 5000, rev: 5000, type: 9000 };
 
   // ---------- speech ----------
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
@@ -195,7 +401,7 @@
     app = el; ctx = c; session = null;
     const st = ctx.state;
     st.kana = st.kana || {};
-    st.trainer = Object.assign({ script: "h", mode: "tap", sets: ROWS.slice(), len: 20, sound: true }, st.trainer || {});
+    st.trainer = Object.assign({ what: "chars", script: "h", mode: "tap", sets: ROWS.slice(), wsets: ["all"], len: 20, sound: true }, st.trainer || {});
     backTo = "#";
     if (presetName && PRESETS[presetName]) {
       Object.assign(st.trainer, JSON.parse(JSON.stringify(PRESETS[presetName])));
@@ -212,6 +418,11 @@
     ).join("") + "</div>";
   }
 
+  const WMODE_DESC = {
+    tap: "See the word, tap its rōmaji.",
+    type: "See the word, type its rōmaji. Long vowels can be ou, oo or ō, and ー can be a doubled vowel or a hyphen.",
+    rev: "See the rōmaji and meaning, tap the right kana spelling."
+  };
   const MODE_DESC = {
     tap: "See the kana, tap the rōmaji.",
     type: "See the kana, type the rōmaji. Accepts shi or si, tsu or tu, and so on.",
@@ -227,23 +438,41 @@
       .concat([["daku", conv("が") + " Dakuten"], ["combo", conv("きゃ") + " Combos"]]);
     if (c.script !== "h") pills.push(["ext", "ティ Extended"]);
     pills.push(["look", (sc === "k" ? "シ≠ツ" : "さ≠ち") + " Look-alikes"]);
+    const words = c.what === "words";
+    const wpills = [["all", "All words"], ["sokuon", conv("っ") + " Small tsu"], ["long", (sc === "k" ? "ー" : "う") + " Long vowels"], ["combo", conv("きゃ") + " Combinations"]];
     const pool = buildPool(c);
+    const noun = words ? "words" : "characters";
 
     let h = `<a class="back" href="${backTo}">← ${backTo === "#kana" ? "Kana line" : "All lines"}</a>
       <div class="bhead"><h1>Kana trainer <span class="jp">練習</span></h1>
-      <p class="why">Drill the characters until reading them is automatic. Weak and new characters come up more often.</p></div>
+      <p class="why">Drill kana until reading it is automatic. Weak and new ones come up more often.</p></div>
       <div class="card">
+        <div class="lbl">Practise</div>${seg("what", [["chars", "Characters"], ["words", "Words"]])}
+        ${words ? '<p class="desc">Short words for the small っ, long vowels and small ゃゅょ. Wrong options differ by just one of these.</p>' : ""}
         <div class="lbl">Script</div>${seg("script", [["h", "ひらがな"], ["k", "カタカナ"], ["b", "Both"]])}
         <div class="lbl">Mode</div>${seg("mode", [["tap", "Tap"], ["type", "Type"], ["rev", "Reverse"]])}
-        <p class="desc">${MODE_DESC[c.mode] || ""}</p>
-        <div class="lbl">Characters <button class="linkbtn" id="allrows">all basic</button> <button class="linkbtn" id="clearsets">clear</button></div>
-        <div class="pills">${pills.map(p => `<button class="pill ${c.sets.indexOf(p[0]) >= 0 ? "on" : ""}" data-set="${p[0]}">${esc(p[1])}</button>`).join("")}</div>
+        <p class="desc">${(words ? WMODE_DESC : MODE_DESC)[c.mode] || ""}</p>
+        ${words
+          ? `<div class="lbl">Words</div>
+             <div class="pills">${wpills.map(p => `<button class="pill ${c.wsets.indexOf(p[0]) >= 0 ? "on" : ""}" data-wset="${p[0]}">${esc(p[1])}</button>`).join("")}</div>`
+          : `<div class="lbl">Characters <button class="linkbtn" id="allrows">all basic</button> <button class="linkbtn" id="clearsets">clear</button></div>
+             <div class="pills">${pills.map(p => `<button class="pill ${c.sets.indexOf(p[0]) >= 0 ? "on" : ""}" data-set="${p[0]}">${esc(p[1])}</button>`).join("")}</div>`}
         <div class="lbl">Length</div>${seg("len", [[20, "20"], [50, "50"], [0, "No limit"]])}
-        ${canSpeak ? `<label class="desc" style="display:block;margin-top:14px"><input type="checkbox" id="snd" ${c.sound ? "checked" : ""}> Say each character aloud after you answer</label>` : ""}
-        <button class="act" id="start" ${pool.length ? "" : "disabled"}>${pool.length ? "Start · " + pool.length + " characters" : "Pick at least one set"}</button>
+        ${canSpeak ? `<label class="desc" style="display:block;margin-top:14px"><input type="checkbox" id="snd" ${c.sound ? "checked" : ""}> Say each ${words ? "word" : "character"} aloud after you answer</label>` : ""}
+        <button class="act" id="start" ${pool.length ? "" : "disabled"}>${pool.length ? "Start · " + pool.length + " " + noun : "Pick at least one set"}</button>
       </div>
-      <div class="card"><h2>Your chart</h2>${chartHtml()}</div>`;
+      <div class="card"><h2>${words ? "Your words" : "Your chart"}</h2>${words ? wordChartHtml() : chartHtml()}</div>`;
     app.innerHTML = h;
+    app.querySelectorAll("[data-wset]").forEach(b => b.onclick = () => {
+      const s = b.dataset.wset;
+      if (s === "all") c.wsets = c.wsets.indexOf("all") >= 0 ? [] : ["all"];
+      else {
+        c.wsets = c.wsets.filter(x => x !== "all");
+        const i = c.wsets.indexOf(s);
+        if (i >= 0) c.wsets.splice(i, 1); else c.wsets.push(s);
+      }
+      ctx.save(); showSetup();
+    });
 
     app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
       const k = b.dataset.k;
@@ -255,11 +484,27 @@
       if (i >= 0) c.sets.splice(i, 1); else c.sets.push(s);
       ctx.save(); showSetup();
     });
-    $("allrows").onclick = () => { ROWS.forEach(r => { if (c.sets.indexOf(r) < 0) c.sets.push(r); }); ctx.save(); showSetup(); };
-    $("clearsets").onclick = () => { c.sets = []; ctx.save(); showSetup(); };
+    if ($("allrows")) $("allrows").onclick = () => { ROWS.forEach(r => { if (c.sets.indexOf(r) < 0) c.sets.push(r); }); ctx.save(); showSetup(); };
+    if ($("clearsets")) $("clearsets").onclick = () => { c.sets = []; ctx.save(); showSetup(); };
     if ($("snd")) $("snd").onchange = e => { c.sound = e.target.checked; ctx.save(); };
     $("start").onclick = () => start();
     wireSay();
+  }
+
+  function wordChartHtml() {
+    const scripts = cfg().script === "b" ? ["h", "k"] : [cfg().script];
+    const stats = ctx.state.kana;
+    let h = '<div class="legend"><span><i class="strong"></i>Strong</span><span><i class="shaky"></i>Shaky</span>' +
+      '<span><i class="weak"></i>Weak</span><span><i></i>Not tried</span></div>' +
+      '<p class="desc" style="margin:0 0 6px">Rōmaji spells long vowels out: とう is tou, コー is koo.' + (canSpeak ? " Tap a word to hear it." : "") + '</p>';
+    scripts.forEach(s => {
+      h += `<div class="sec-t">${s === "h" ? "Hiragana words" : "Katakana words"}</div><div class="wgrid">`;
+      WITEMS.filter(w => w.script === s).forEach(w => {
+        h += `<button class="cell wcell ${level(stats[w.id])}" data-say="${w.kana}"><b>${w.kana}</b><small>${w.roma} · ${esc(w.en)}</small></button>`;
+      });
+      h += "</div>";
+    });
+    return h;
   }
 
   function chartHtml() {
@@ -295,7 +540,8 @@
       pool, custom, len: cfg().len, asked: 0, right: 0, start: Date.now(), missed: {}, recent: [],
       target: null, locked: false, mode: cfg().mode,
       both: new Set(pool.map(p => p.script)).size > 1,
-      lookOnly: !custom && cfg().sets.length === 1 && cfg().sets[0] === "look",
+      lookOnly: !custom && cfg().what !== "words" && cfg().sets.length === 1 && cfg().sets[0] === "look",
+      words: !!pool[0].word,
       due: [], times: [], shownAt: 0
     };
     const typing = session.mode === "type";
@@ -322,7 +568,8 @@
         if (!v) return;
         const t = session.target;
         // A Japanese keyboard turns "ka" into か as you type, so accept the kana itself too.
-        finish(t.ok.indexOf(v) >= 0 || toHira(v) === toHira(t.kana), v);
+        const right = t.word ? matchTyped(t.units, $("qin").value) : t.ok.indexOf(v) >= 0;
+        finish(right || toHira(v) === toHira(t.kana), v);
       };
     }
     next();
@@ -348,25 +595,26 @@
 
     const p = $("qprompt");
     p.textContent = s.mode === "rev" ? t.roma : t.kana;
-    p.className = "qprompt" + (s.mode === "rev" ? " roma" : "");
-    $("qhint").textContent = s.mode === "rev" && s.both ? (t.script === "h" ? "in hiragana" : "in katakana") : "";
+    p.className = "qprompt" + (s.mode === "rev" ? " roma" : "") + (s.words ? " word" : "");
+    $("qhint").textContent = s.words ? (s.mode === "rev" ? t.en : "")
+      : (s.mode === "rev" && s.both ? (t.script === "h" ? "in hiragana" : "in katakana") : "");
     $("qfb").textContent = ""; $("qfb").className = "qfb";
     $("qnext").hidden = true;
 
     if (s.mode === "type") {
       const inp = $("qin"); inp.value = ""; inp.focus();
     } else {
-      const opts = options(t, s.pool);
+      const opts = s.words ? wordOptions(t, s.mode) : options(t, s.pool);
       s.opts = opts;
       const box = $("qopts");
       box.innerHTML = opts.map((o, i) =>
-        `<button class="opt ${s.mode === "rev" ? "kana" : ""}" data-i="${i}">${s.mode === "rev" ? o.kana : o.roma}</button>`).join("");
+        `<button class="opt ${s.mode === "rev" ? "kana" : ""} ${s.words ? "w" : ""}" data-i="${i}">${s.mode === "rev" ? o.kana : o.roma}</button>`).join("");
       Array.from(box.children).forEach((b, i) => b.onclick = () => {
         if (s.locked) return;
-        const o = opts[i], right = o.id === t.id;
+        const o = opts[i], right = o.kana === t.kana;
         b.classList.add(right ? "right" : "wrong");
         if (!right) {
-          const k = opts.indexOf(t);
+          const k = opts.findIndex(x => x.kana === t.kana);
           if (k >= 0) box.children[k].classList.add("right");
         }
         finish(right, s.mode === "rev" ? `${o.kana} (${o.roma})` : `${o.roma} (${o.kana})`);
@@ -392,11 +640,12 @@
     if (cfg().sound) speak(t.kana);
 
     const fb = $("qfb");
+    const meaning = t.en ? ` · ${t.en}` : "";
     if (correct) {
-      fb.textContent = `✓ ${t.kana} = ${t.roma}`; fb.className = "qfb good";
-      setTimeout(() => { if (session === s && s.target === t && s.locked) next(); }, s.mode === "type" ? 450 : 650);
+      fb.textContent = `✓ ${t.kana} = ${t.roma}${meaning}`; fb.className = "qfb good";
+      setTimeout(() => { if (session === s && s.target === t && s.locked) next(); }, s.words ? 1100 : (s.mode === "type" ? 450 : 650));
     } else {
-      fb.textContent = `✗ ${t.kana} is ${t.roma}. You picked ${picked}.`; fb.className = "qfb bad";
+      fb.textContent = `✗ ${t.kana} is ${t.roma}${meaning}. You picked ${picked}.`; fb.className = "qfb bad";
       $("qnext").hidden = false;
       if (s.mode !== "type") $("qnext").focus({ preventScroll: true });
     }
@@ -433,7 +682,7 @@
     const avg = s.times.reduce((a, x) => a + x.ms, 0) / Math.max(1, s.times.length) / 1000;
     // Slow: right, but slower than reading should be. Each character's slowest correct answer, slowest first.
     const slowest = {};
-    s.times.forEach(x => { if (x.ok && !s.missed[x.id] && x.ms > SLOW_MS[s.mode] && !(slowest[x.id] > x.ms)) slowest[x.id] = x.ms; });
+    s.times.forEach(x => { if (x.ok && !s.missed[x.id] && x.ms > (s.words ? SLOW_MS_WORDS : SLOW_MS)[s.mode] && !(slowest[x.id] > x.ms)) slowest[x.id] = x.ms; });
     const slow = Object.keys(slowest).sort((a, b) => slowest[b] - slowest[a]).slice(0, 6).map(id => BY_ID[id]);
     // Drill the misses with their look-alikes, so you practise telling them apart, plus the slow ones.
     const drill = [];
@@ -442,7 +691,10 @@
     slow.forEach(addD);
 
     let note = "";
-    if (perfect && s.lookOnly) note = "No mistakes in 20 or more look-alikes. That meets the Common mistakes proof, so you can mark it fixed.";
+    if (perfect && s.words) note = s.mode === "type"
+      ? "No mistakes in 20 or more words, reading each one yourself. Small っ and long vowels are sinking in."
+      : "No mistakes in 20 or more words. Try Type mode next, where nothing hints at the small っ or the long vowel.";
+    else if (perfect && s.lookOnly) note = "No mistakes in 20 or more look-alikes. That meets the Common mistakes proof, so you can mark it fixed.";
     else if (perfect && s.mode === "type") note = "No mistakes in 20 or more, recalling each sound yourself. That covers the reading part of the station's proof.";
     else if (perfect) note = "No mistakes in 20 or more. Try Type mode next: recalling the sound yourself is harder than picking it from four.";
 
@@ -485,6 +737,6 @@
 
   window.KanaTrainer = {
     render, summary, presets: Object.keys(PRESETS),
-    _test: { ITEMS, BY_ID, LOOK, options, collide, buildPool }
+    _test: { ITEMS, BY_ID, LOOK, options, collide, buildPool, WITEMS, tokenize, display, matchTyped, mutations, wordOptions }
   };
 })();
