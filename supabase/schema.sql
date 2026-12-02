@@ -1,0 +1,57 @@
+-- The Road to Japan: progress sync.
+-- Paste this whole file into Supabase > SQL Editor and press Run. It is safe to run again.
+
+-- One row per person: the whole tracker state (station marks, trip date, kana trainer scores).
+create table if not exists public.progress (
+  user_id    uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  data       jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- One row per finished kana trainer round, so you can see progress over time.
+create table if not exists public.rounds (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  client_id  text not null unique,          -- set by the page, so a retried upload is not saved twice
+  played_at  timestamptz not null default now(),
+  what       text not null check (what in ('chars', 'words')),
+  mode       text not null check (mode in ('tap', 'type', 'rev')),
+  script     text not null check (script in ('h', 'k', 'b')),
+  asked      int  not null check (asked >= 0),
+  correct    int  not null check (correct >= 0 and correct <= asked),
+  seconds    int  not null check (seconds >= 0),
+  avg_ms     int  not null check (avg_ms >= 0),
+  missed     text[] not null default '{}',
+  slow       text[] not null default '{}'
+);
+create index if not exists rounds_user_played on public.rounds (user_id, played_at desc);
+
+-- Only you can see or change your own rows.
+alter table public.progress enable row level security;
+alter table public.rounds   enable row level security;
+
+drop policy if exists "Own progress" on public.progress;
+create policy "Own progress" on public.progress
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Own rounds" on public.rounds;
+create policy "Own rounds" on public.rounds
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+-- Practice per day: rounds, answers and accuracy. Runs with your permissions, so it only shows your rows.
+create or replace view public.practice_days
+with (security_invoker = true) as
+select
+  user_id,
+  (played_at at time zone 'Europe/Dublin')::date as day,
+  count(*)                                        as rounds,
+  sum(asked)                                      as answers,
+  sum(correct)                                    as correct,
+  round(100.0 * sum(correct) / nullif(sum(asked), 0), 1) as accuracy,
+  round(avg(avg_ms))                              as avg_ms
+from public.rounds
+group by user_id, day;

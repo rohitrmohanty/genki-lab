@@ -18,7 +18,7 @@ Every station says why it matters, how to prove you have it, and what it does fo
 
 Open a line, tap a station, read it, do the proof, then press Mark as passed. The "次は Next" tag shows the next station to work on. A station that needs one on another line shows "Change from" with that station's number. Opening a station shows it as a station sign, with the previous and next stations underneath, so you can step along the line.
 
-Marks are saved in your browser on that device. Use Backup and reset on the home page to copy your progress to another device. Set your trip date on the departure board for a countdown and a lesson pace.
+Marks are saved in your browser, and synced across devices once you set up Supabase (see below). Backup and reset on the home page also lets you copy progress by hand. Set your trip date on the departure board for a countdown and a lesson pace.
 
 Stations you have not reached can still be marked. Reaching them only means their prerequisites are done.
 
@@ -49,6 +49,47 @@ Type mode also accepts the kana itself, so a Japanese phone keyboard that turns 
 Ticking the "Say each character aloud" box uses your device's Japanese voice, if it has one.
 
 Presets you can link to: `#train/h-basic`, `#train/h-marks`, `#train/h-combo`, `#train/h-look`, `#train/k-basic`, `#train/k-ext`, `#train/k-look`. The tables and look-alike groups are at the top of `trainer.js`.
+
+## Sync with Supabase
+
+Progress is always saved in the browser you are using. With sync on, it is also saved to your own Supabase database, so your phone and laptop share the same marks, trip date and trainer scores, and every finished trainer round is kept as history.
+
+### One-time setup (about 10 minutes)
+
+1. **Create a project.** Sign up at [supabase.com](https://supabase.com) with the email you want to sign in with, and create a free project. Any region near you is fine.
+2. **Create the tables.** Open **SQL Editor**, paste all of [`supabase/schema.sql`](supabase/schema.sql), and press **Run**. It creates `progress` (one row with your whole tracker), `rounds` (one row per trainer round) and a `practice_days` view, all locked so only you can read your rows.
+3. **Send a code instead of a link.** Open **Authentication → Emails**, choose the **Magic link** template, and replace its body with:
+
+   ```html
+   <h2>Your Road to Japan sign-in code</h2>
+   <p style="font-size:28px;letter-spacing:4px"><strong>{{ .Token }}</strong></p>
+   ```
+
+   A code works everywhere, including a home-screen app on your phone, where email links often open in the wrong browser.
+4. **Copy two values.** In **Project Settings → API Keys**, copy the **Project URL** and the **publishable** key (older projects call it the **anon** key). Never use the **secret** or **service_role** key here.
+5. **Add them to the site.** Edit `skills.json` on GitHub and fill in `meta.sync`:
+
+   ```json
+   "sync": { "url": "https://YOUR-PROJECT.supabase.co", "key": "sb_publishable_..." }
+   ```
+
+   The publishable key is meant to be public. The row-level security in `schema.sql` is what keeps your data private.
+6. **Sign in on each device.** On the home page, enter your email, press **Email me a code**, and type the code. Do this once per device and browser; it stays signed in.
+7. **Lock it down.** Once your devices are signed in, open **Authentication → Sign In / Providers** and turn off **Allow new users to sign up**, so nobody else can create an account on your project.
+
+### Good to know
+
+- **Free email limits.** Without your own mail server, Supabase only emails addresses on your Supabase account, and only 2 sign-in emails an hour. That is plenty for one person.
+- **Pausing.** Free projects pause after about a week with little activity. Studying keeps it awake, and the **Keep Supabase awake** GitHub Action also runs a tiny query every three days. If it does pause, open the dashboard and press **Resume project**; your data is kept. GitHub turns off scheduled Actions in a repo with no commits for 60 days and emails you first; re-enable it under the **Actions** tab.
+- **Offline.** Marks and trainer rounds are saved on the device and sync the next time it can reach Supabase. The sync card on the home page says if anything is waiting.
+- **Two devices.** Each station mark remembers when it last changed, so the newer change wins (an untick on your phone beats an older tick on your laptop). Each kana keeps whichever device has more answers for it. **Reset all** clears every signed-in device.
+- **Your data.** See it in **Table Editor**, or ask questions in **SQL Editor**, for example:
+
+  ```sql
+  select * from practice_days order by day desc;                 -- rounds, answers and accuracy per day
+  select unnest(missed) as kana, count(*) from rounds
+    group by 1 order by 2 desc limit 10;                         -- the kana you miss most
+  ```
 
 ## Edit the content
 

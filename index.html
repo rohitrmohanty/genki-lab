@@ -283,6 +283,19 @@
   .qfb.good { color: var(--good); }
   .qfb.bad { color: var(--bad); }
   .big { font: 800 48px/1 var(--sans); color: var(--text); }
+
+  /* ---------- sync ---------- */
+  .sync-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .sync-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); margin-right: 7px; vertical-align: 1px; }
+  .sync-dot.ok { background: var(--good); }
+  .sync-dot.warn { background: var(--warn); }
+  .sync-dot.bad { background: var(--bad); }
+  .sync-form { display: flex; gap: 8px; margin-top: 10px; }
+  .sync-form input { flex: 1; min-width: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; color: var(--text); font: 16px var(--sans); padding: 9px 10px; }
+  .sbtn { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .sbtn.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); font-weight: 600; }
+  .sync-msg { font-size: 13px; margin-top: 8px; color: var(--muted); }
+  .sync-msg.bad { color: var(--bad); }
 </style>
 </head>
 <body>
@@ -291,6 +304,7 @@
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 
 <script src="trainer.js"></script>
+<script src="sync.js"></script>
 <script>
 (function () {
   "use strict";
@@ -302,15 +316,38 @@
     try { var s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) { if (mem) return mem; }
     return mem || { done: {}, fixed: {}, trip: "" };
   }
-  function save(st) {
+  // saveLocal keeps a copy in this browser; save also tells sync that something changed.
+  function saveLocal(st) {
     mem = st;
     try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+  }
+  function save(st) {
+    st.updatedAt = Date.now();
+    saveLocal(st);
+    if (window.Sync) window.Sync.changed();
+  }
+  // Record when a station mark or the trip date last changed, so sync can tell which change is newer.
+  function stampNow(key) { state.stamp = state.stamp || {}; state.stamp[key] = Date.now(); }
+  // When the whole state is replaced (restore or reset), stamp every mark either version had.
+  function stampAll(before, after) {
+    var now = Date.now(), st = after.stamp = Object.assign({}, before.stamp || {}, after.stamp || {});
+    ["done", "fixed"].forEach(function (bag) {
+      Object.keys(Object.assign({}, before[bag] || {}, after[bag] || {})).forEach(function (id) { st[bag + ":" + id] = now; });
+    });
+    st.trip = now;
+    st.kanaReset = now;
   }
   var state = load();
   state.done = state.done || {}; state.fixed = state.fixed || {}; state.trip = state.trip || "";
   state.kana = state.kana || {};
+  state.stamp = state.stamp || {};
   // What the kana trainer sees: always the current state object, even after a reset or a restore.
-  var ctx = { get state() { return state; }, save: function () { save(state); }, esc: function (s) { return esc(s); } };
+  var ctx = {
+    get state() { return state; },
+    save: function () { save(state); },
+    esc: function (s) { return esc(s); },
+    logRound: function (r) { if (window.Sync) window.Sync.logRound(r); }
+  };
 
   // ---------- data ----------
   var manifest, branches = [], nodeById = {}, branchOf = {};
@@ -373,7 +410,8 @@
   // ---------- routing ----------
   // #  home, #grammar  line, #mistakes  home in mistakes view, #grammar-mistakes  line in mistakes view,
   // #train  kana trainer, #train/h-look  trainer with a preset
-  function route() {
+  function route(keepScroll) {
+    var y = window.scrollY;
     var h = decodeURIComponent(location.hash.replace(/^#/, ""));
     closeSheet();
     if (/^train(\/|$)/.test(h)) {
@@ -389,8 +427,87 @@
     var b = branches.filter(function (x) { return x.id === id; })[0];
     paint(b);
     if (b) renderBranch(b); else renderHome();
-    window.scrollTo(0, 0);
+    window.scrollTo(0, keepScroll === true ? y : 0);
   }
+
+  // ---------- sync ----------
+  // When sync brings in changes from another device, redraw the home or line page in place. The trainer
+  // and an open station sheet are left alone; they read the new state on their next step.
+  function refresh() {
+    if (sheet.classList.contains("open") || /^#train/.test(location.hash)) return;
+    route(true);
+  }
+
+  var syncStep = "email", syncErr = "", syncBusy = false;
+  function ago(t) {
+    var s = Math.round((Date.now() - t) / 1000);
+    if (s < 60) return "just now";
+    if (s < 3600) return Math.round(s / 60) + " min ago";
+    if (s < 86400) return Math.round(s / 3600) + " h ago";
+    return Math.round(s / 86400) + " days ago";
+  }
+  function renderSync() {
+    var el = document.getElementById("synccard");
+    if (!el || !window.Sync) return;
+    var i = window.Sync.info(), h = "";
+    var head = function (dot, text) { return '<div class="sync-row"><h2 style="margin:0"><span class="sync-dot ' + dot + '"></span>' + text + '</h2>'; };
+    if (i.status === "unconfigured" || i.status === "off") {
+      h = head("", "Saved on this device only") + '</div>' +
+        '<p class="sync-msg">Sync isn\'t set up yet. Follow "Sync with Supabase" in the README to keep your progress on every device.</p>';
+    } else if (i.status === "loading") {
+      h = head("", "Starting sync…") + '</div>';
+    } else if (i.status === "signedout") {
+      h = head("warn", "Sign in to sync") + '</div>' +
+        '<p class="sync-msg">' + esc(i.message || "Your progress is saved on this device. Sign in to keep it on every device.") + '</p>';
+      if (syncStep === "email") {
+        h += '<form class="sync-form" id="sync-email"><input type="email" id="sync-addr" autocomplete="email" placeholder="you@example.com" value="' + esc(i.savedEmail) + '" aria-label="Email">' +
+          '<button class="sbtn" ' + (syncBusy ? "disabled" : "") + '>' + (syncBusy ? "Sending…" : "Email me a code") + '</button></form>';
+      } else {
+        h += '<p class="sync-msg">We sent a code to ' + esc(i.savedEmail) + '.</p>' +
+          '<form class="sync-form" id="sync-code"><input id="sync-otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email" aria-label="Code">' +
+          '<button class="sbtn" ' + (syncBusy ? "disabled" : "") + '>' + (syncBusy ? "Checking…" : "Sign in") + '</button></form>' +
+          '<p class="sync-msg"><button class="linkbtn" id="sync-back">Use a different email or send a new code</button></p>';
+      }
+    } else {
+      var label = { syncing: "Syncing…", synced: "Synced " + ago(i.lastSynced), offline: "Not synced right now", error: "Sync problem" }[i.status] || i.status;
+      var dot = { synced: "ok", syncing: "ok", offline: "warn", error: "bad" }[i.status] || "";
+      h = head(dot, label) + '<span><button class="sbtn ghost" id="sync-now">Sync now</button> <button class="sbtn ghost" id="sync-out">Sign out</button></span></div>' +
+        '<p class="sync-msg">' + esc(i.email) + (i.queued ? " · " + i.queued + " trainer round" + (i.queued > 1 ? "s" : "") + " waiting to upload" : "") + '</p>' +
+        (i.message ? '<p class="sync-msg ' + (i.status === "error" ? "bad" : "") + '">' + esc(i.message) + '</p>' : "");
+    }
+    if (syncErr) h += '<p class="sync-msg bad">' + esc(syncErr) + '</p>';
+    el.innerHTML = h;
+
+    var f1 = document.getElementById("sync-email"), f2 = document.getElementById("sync-code");
+    if (f1) f1.onsubmit = function (e) {
+      e.preventDefault();
+      var addr = document.getElementById("sync-addr").value;
+      syncBusy = true; syncErr = ""; renderSync();
+      window.Sync.sendCode(addr)
+        .then(function () { syncStep = "code"; }, function (err) { syncErr = err.message; })
+        .then(function () { syncBusy = false; renderSync(); var o = document.getElementById("sync-otp"); if (o) o.focus(); });
+    };
+    if (f2) f2.onsubmit = function (e) {
+      e.preventDefault();
+      var code = document.getElementById("sync-otp").value;
+      syncBusy = true; syncErr = ""; renderSync();
+      window.Sync.verify(window.Sync.info().savedEmail, code)
+        .then(function () { syncStep = "email"; }, function (err) { syncErr = err.message; })
+        .then(function () { syncBusy = false; renderSync(); });
+    };
+    var back = document.getElementById("sync-back");
+    if (back) back.onclick = function () { syncStep = "email"; syncErr = ""; renderSync(); };
+    var now = document.getElementById("sync-now");
+    if (now) now.onclick = function () { syncErr = ""; window.Sync.pull(); };
+    var out = document.getElementById("sync-out");
+    if (out) out.onclick = function () { syncErr = ""; syncStep = "email"; window.Sync.signOut(); };
+  }
+
+  var syncHooks = {
+    getState: function () { return state; },
+    setState: function (s) { state = s; state.stamp = state.stamp || {}; state.kana = state.kana || {}; saveLocal(state); refresh(); },
+    onStatus: renderSync
+  };
   function currentBranchId() {
     return decodeURIComponent(location.hash.replace(/^#/, "")).replace(/-?mistakes$/, "");
   }
@@ -457,6 +574,8 @@
       '<div class="bar"><i style="width:' + pct(done, total) + '%"></i></div>' +
       '<div class="count">' + done + ' of ' + total + (m ? " mistakes fixed" : " stations") + '</div></div>';
 
+    h += '<div class="card" id="synccard"></div>';
+
     var ks = window.KanaTrainer.summary(state);
     var kana = branches.filter(function (x) { return x.id === "kana"; })[0] || branches[0];
     h += '<a class="lcard" href="#train" ' + lineVars(kana) + '><div class="lc-top"><span class="lbadge">練</span>' +
@@ -483,9 +602,10 @@
 
     app.innerHTML = h;
     wireCommon();
+    renderSync();
 
     var td = document.getElementById("tripdate");
-    td.addEventListener("change", function () { state.trip = td.value; save(state); renderHome(); });
+    td.addEventListener("change", function () { state.trip = td.value; stampNow("trip"); save(state); renderHome(); });
 
     var ta = document.getElementById("backup");
     document.getElementById("b-export").onclick = function () { ta.value = JSON.stringify(state); };
@@ -497,13 +617,17 @@
       try {
         var s = JSON.parse(ta.value);
         if (!s || typeof s !== "object") throw 0;
-        state = { done: s.done || {}, fixed: s.fixed || {}, trip: s.trip || "", kana: s.kana || {}, trainer: s.trainer || null };
+        var restored = { done: s.done || {}, fixed: s.fixed || {}, trip: s.trip || "", kana: s.kana || {}, trainer: s.trainer || null, stamp: {} };
+        stampAll(state, restored);
+        Object.keys(restored.kana).forEach(function (k) { restored.kana[k].t = Date.now(); });
+        state = restored;
         save(state); renderHome();
       } catch (e) { alert("That doesn't look like a backup."); }
     };
     document.getElementById("b-reset").onclick = function () {
-      if (confirm("Clear all ticks, trainer scores and the trip date on this device?")) {
-        state = { done: {}, fixed: {}, trip: "", kana: {}, trainer: null }; save(state); renderHome();
+      if (confirm("Clear all ticks, trainer scores and the trip date? If sync is on, this clears them on your other devices too.")) {
+        var cleared = { done: {}, fixed: {}, trip: "", kana: {}, trainer: null, stamp: {} };
+        stampAll(state, cleared); state = cleared; save(state); renderHome();
       }
     };
   }
@@ -599,6 +723,7 @@
     document.getElementById("toggle").onclick = function () {
       var bag = mistakes() ? state.fixed : state.done;
       if (bag[id]) delete bag[id]; else bag[id] = true;
+      stampNow((mistakes() ? "fixed:" : "done:") + id);
       save(state);
       closeSheet();
       if (currentBranchId() === b.id) renderBranch(b); else renderHome();
@@ -624,7 +749,10 @@
 
   // ---------- boot ----------
   window.addEventListener("hashchange", route);
-  loadAll().then(route).catch(function (e) {
+  loadAll().then(function () {
+    route();
+    if (window.Sync) window.Sync.init(manifest.meta.sync, syncHooks);
+  }).catch(function (e) {
     app.innerHTML = '<p class="err">Could not load the data files (' + esc(e && e.message || e) +
       '). If you opened index.html directly from disk, serve the folder instead: <code>python3 -m http.server</code>.</p>';
   });

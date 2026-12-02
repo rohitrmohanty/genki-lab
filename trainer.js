@@ -635,7 +635,7 @@
     }
     const stats = ctx.state.kana;
     const rec = stats[t.id] || (stats[t.id] = { h: "", n: 0 });
-    rec.h = (rec.h + (correct ? "1" : "0")).slice(-6); rec.n++;
+    rec.h = (rec.h + (correct ? "1" : "0")).slice(-6); rec.n++; rec.t = Date.now();
     ctx.save();
     if (cfg().sound) speak(t.kana);
 
@@ -697,6 +697,13 @@
     else if (perfect && s.lookOnly) note = "No mistakes in 20 or more look-alikes. That meets the Common mistakes proof, so you can mark it fixed.";
     else if (perfect && s.mode === "type") note = "No mistakes in 20 or more, recalling each sound yourself. That covers the reading part of the station's proof.";
     else if (perfect) note = "No mistakes in 20 or more. Try Type mode next: recalling the sound yourself is harder than picking it from four.";
+
+    // Keep a record of the round (uploaded to the rounds table when sync is on).
+    if (ctx.logRound && s.asked) ctx.logRound({
+      what: s.words ? "words" : "chars", mode: s.mode, script: s.both ? "b" : s.pool[0].script,
+      asked: s.asked, correct: s.right, seconds: secs, avg_ms: Math.round(avg * 1000),
+      missed: missed.map(it => it.kana), slow: slow.map(it => it.kana)
+    });
 
     const pill = (it, extra) => `<button class="pill" data-say="${it.kana}"><span class="kana">${it.kana}</span> ${it.roma}${extra || ""}</button>`;
 

@@ -4,7 +4,11 @@
     "subtitle": "Genki I as a trip tracker: do the lesson, prove it, use it in Japan.",
     "genkiNote": "Lesson names, grammar and kanji follow the Genki I third edition and its workbook.",
     "jp": "日本への道",
-    "kana": "にほんへのみち"
+    "kana": "にほんへのみち",
+    "sync": {
+      "url": "",
+      "key": ""
+    }
   },
   "branches": [
     {
