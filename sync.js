@@ -84,11 +84,15 @@
   async function init(conf, h) {
     hooks = h;
     if (!conf || !conf.url || !conf.key) { set("unconfigured"); return; }
+    // Read the address before the library tidies it away, so a failed sign-in link can be explained.
+    const linkError = linkProblem(location.hash);
     set("loading");
     try {
       await loadLib();
       client = window.supabase.createClient(conf.url, conf.key, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "roadToJapan.auth" }
+        // Supabase's default email has a sign-in link. It comes back to this page with the session in the
+        // address (after #); the library saves it and clears the address.
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit", storageKey: "roadToJapan.auth" }
       });
       const { data } = await client.auth.getSession();
       user = data && data.session ? data.session.user : null;
@@ -96,13 +100,26 @@
         const had = !!user;
         user = session ? session.user : null;
         // Supabase asks that other calls are not awaited inside this callback, so pull on the next tick.
-        if (!user) set("signedout"); else if (!had) setTimeout(pull, 0);
+        // Only a real sign-out changes the card; the "no session yet" notice at start-up would wipe its message.
+        if (!user) { if (event === "SIGNED_OUT") set("signedout"); }
+        else if (!had) setTimeout(pull, 0);
       });
     } catch (e) { set("error", e.message || "Couldn't start sync."); return; }
 
-    if (user) pull(); else set("signedout");
+    // A sign-in link that failed (expired or already used) comes back as #error=...; explain it and tidy up.
+    if (user) pull(); else set("signedout", linkError);
     document.addEventListener("visibilitychange", () => { if (user) pull(); });
     window.addEventListener("online", () => { if (user) pull(); });
+  }
+
+  function linkProblem(h) {
+    h = h || "";
+    if (!/error_code=|error_description=/.test(h)) return "";
+    const p = new URLSearchParams(h.slice(1));
+    try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {}
+    return /expired|invalid/i.test((p.get("error_code") || "") + " " + (p.get("error_description") || ""))
+      ? "That sign-in link has expired or was already used. Ask for a new one."
+      : "Sign-in didn't work: " + (p.get("error_description") || p.get("error_code") || "unknown error") + ".";
   }
 
   // ---------- syncing ----------
@@ -175,7 +192,10 @@
     email = (email || "").trim();
     if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error("Enter your email address.");
     try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
-    const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    // The link brings you back to this page. Supabase only allows it if this address is the project's
+    // Site URL (or in its redirect list); otherwise it falls back to the Site URL.
+    const back = location.origin + location.pathname.replace(/index\.html$/, "");
+    const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: back } });
     if (error) throw friendly(error);
   }
 
@@ -197,7 +217,7 @@
   function friendly(e) {
     const m = String((e && (e.code || "")) + " " + (e && (e.message || "")));
     if ((e && e.status === 429) || /rate.?limit|over_email/i.test(m))
-      return new Error("Supabase's free email service sends only 2 sign-in emails an hour. Use the last code you got, or try again later.");
+      return new Error("Supabase's free email service sends only 2 sign-in emails an hour. Use the last link you got, or try again later.");
     if (/not.?authori[sz]ed/i.test(m))
       return new Error("Supabase's free email service only sends to the email on your Supabase account. Use that one.");
     if (/signup|sign.?ups? not allowed/i.test(m))

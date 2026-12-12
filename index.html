@@ -411,6 +411,7 @@
   // #  home, #grammar  line, #mistakes  home in mistakes view, #grammar-mistakes  line in mistakes view,
   // #train  kana trainer, #train/h-look  trainer with a preset
   function route(keepScroll) {
+    if (!manifest) return;  // the data is still loading; boot calls route() when it is ready
     var y = window.scrollY;
     var h = decodeURIComponent(location.hash.replace(/^#/, ""));
     closeSheet();
@@ -461,12 +462,14 @@
         '<p class="sync-msg">' + esc(i.message || "Your progress is saved on this device. Sign in to keep it on every device.") + '</p>';
       if (syncStep === "email") {
         h += '<form class="sync-form" id="sync-email"><input type="email" id="sync-addr" autocomplete="email" placeholder="you@example.com" value="' + esc(i.savedEmail) + '" aria-label="Email">' +
-          '<button class="sbtn" ' + (syncBusy ? "disabled" : "") + '>' + (syncBusy ? "Sending…" : "Email me a code") + '</button></form>';
+          '<button class="sbtn" ' + (syncBusy ? "disabled" : "") + '>' + (syncBusy ? "Sending…" : "Email me a sign-in link") + '</button></form>';
       } else {
-        h += '<p class="sync-msg">We sent a code to ' + esc(i.savedEmail) + '.</p>' +
-          '<form class="sync-form" id="sync-code"><input id="sync-otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email" aria-label="Code">' +
+        h += '<p class="sync-msg">Check ' + esc(i.savedEmail) + ' for an email from Supabase and tap <b>Sign in</b>. ' +
+          'It opens this page signed in, in whichever browser it opens in, so open it in the one you use for the tracker.</p>' +
+          '<p class="sync-msg">If your email has a 6-digit code instead, enter it here:</p>' +
+          '<form class="sync-form" id="sync-code"><input id="sync-otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="Code">' +
           '<button class="sbtn" ' + (syncBusy ? "disabled" : "") + '>' + (syncBusy ? "Checking…" : "Sign in") + '</button></form>' +
-          '<p class="sync-msg"><button class="linkbtn" id="sync-back">Use a different email or send a new code</button></p>';
+          '<p class="sync-msg"><button class="linkbtn" id="sync-back">Use a different email or send a new link</button></p>';
       }
     } else {
       var label = { syncing: "Syncing…", synced: "Synced " + ago(i.lastSynced), offline: "Not synced right now", error: "Sync problem" }[i.status] || i.status;

@@ -58,14 +58,7 @@ Progress is always saved in the browser you are using. With sync on, it is also 
 
 1. **Create a project.** Sign up at [supabase.com](https://supabase.com) with the email you want to sign in with, and create a free project. Any region near you is fine.
 2. **Create the tables.** The genki-lab project is connected to this repo through Supabase's GitHub integration, so every push to `main` applies new files in [`supabase/migrations`](supabase/migrations) to the database. The three there create `progress` (one row with your whole tracker), `rounds` (one row per trainer round) and a `practice_days` view, all locked so only you can read your rows. For a project without the integration, paste [`supabase/schema.sql`](supabase/schema.sql), the same thing in one file, into **SQL Editor** and press **Run**.
-3. **Send a code instead of a link.** Open **Authentication → Emails**, choose the **Magic link** template, and replace its body with:
-
-   ```html
-   <h2>Your Road to Japan sign-in code</h2>
-   <p style="font-size:28px;letter-spacing:4px"><strong>{{ .Token }}</strong></p>
-   ```
-
-   Do the same for **Confirm signup** if you haven't signed in yet, since your very first sign-in uses that one. A code works everywhere, including a home-screen app on your phone, where email links often open in the wrong browser. Supabase doesn't apply Auth settings from GitHub, so this step is always done in the dashboard. While you are there, set **Authentication → URL Configuration → Site URL** to `https://rohitrmohanty.github.io/genki-lab/` instead of the default `http://localhost:3000`.
+3. **Point sign-in links at the site.** Open **Authentication → URL Configuration** and set **Site URL** to `https://rohitrmohanty.github.io/genki-lab/` (new projects start with `http://localhost:3000`, which can't work). Supabase's sign-in email has a **Sign in** link; it opens the tracker already signed in. Editing the email itself (for example, to send a 6-digit code instead) needs your own email server (custom SMTP); the page accepts a code too, if you ever set that up.
 4. **Copy two values.** In **Project Settings → API Keys**, copy the **Project URL** and the **publishable** key (older projects call it the **anon** key). Never use the **secret** or **service_role** key here.
 5. **Add them to the site.** Edit `skills.json` on GitHub and fill in `meta.sync`:
 
@@ -74,7 +67,7 @@ Progress is always saved in the browser you are using. With sync on, it is also 
    ```
 
    The publishable key is meant to be public. The row-level security in `schema.sql` is what keeps your data private.
-6. **Sign in on each device.** On the home page, enter your email, press **Email me a code**, and type the code. Do this once per device and browser; it stays signed in.
+6. **Sign in on each device.** On the home page, enter your email and press **Email me a sign-in link**, then tap **Sign in** in the email. The link signs in whichever browser it opens in, so open it in the one you use for the tracker. Do this once per device and browser; it stays signed in.
 7. **Lock it down.** Once your devices are signed in, open **Authentication → Sign In / Providers** and turn off **Allow new users to sign up**, so nobody else can create an account on your project.
 
 ### Database changes
