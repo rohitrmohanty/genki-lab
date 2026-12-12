@@ -77,6 +77,10 @@ Progress is always saved in the browser you are using. With sync on, it is also 
 6. **Sign in on each device.** On the home page, enter your email, press **Email me a code**, and type the code. Do this once per device and browser; it stays signed in.
 7. **Lock it down.** Once your devices are signed in, open **Authentication → Sign In / Providers** and turn off **Allow new users to sign up**, so nobody else can create an account on your project.
 
+### Database changes
+
+The genki-lab project's tables were created by the files in `supabase/migrations/`. Supabase's GitHub integration watches this repo: when `main` is pushed, it applies any migration file it hasn't run yet. To change the database, add a new file there with a later timestamp in its name (for example `20270105120000_add_notes.sql`). Don't edit or rename the existing ones; Supabase has already applied them. `supabase/schema.sql` is the same setup as one file, for starting a fresh project by hand.
+
 ### Good to know
 
 - **Free email limits.** Without your own mail server, Supabase only emails addresses on your Supabase account, and only 2 sign-in emails an hour. That is plenty for one person.

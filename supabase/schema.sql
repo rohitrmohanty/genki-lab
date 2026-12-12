@@ -1,5 +1,7 @@
 -- The Road to Japan: progress sync.
--- Paste this whole file into Supabase > SQL Editor and press Run. It is safe to run again.
+-- For a brand-new project: paste this whole file into Supabase > SQL Editor and press Run. It is safe to run again.
+-- The genki-lab project was set up from the files in supabase/migrations/, which Supabase's GitHub
+-- integration applies on push to main. Put future database changes there as new, later-dated files.
 
 -- One row per person: the whole tracker state (station marks, trip date, kana trainer scores).
 create table if not exists public.progress (
