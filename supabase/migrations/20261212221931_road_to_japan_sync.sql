@@ -1,4 +1,4 @@
--- The Road to Japan: progress sync. Applied 2026-12-12.
+-- The Road to Japan: progress sync.
 
 -- One row per person: the whole tracker state (station marks, trip date, kana trainer scores).
 create table if not exists public.progress (

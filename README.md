@@ -57,7 +57,7 @@ Progress is always saved in the browser you are using. With sync on, it is also 
 ### One-time setup (about 10 minutes)
 
 1. **Create a project.** Sign up at [supabase.com](https://supabase.com) with the email you want to sign in with, and create a free project. Any region near you is fine.
-2. **Create the tables.** Open **SQL Editor**, paste all of [`supabase/schema.sql`](supabase/schema.sql), and press **Run**. It creates `progress` (one row with your whole tracker), `rounds` (one row per trainer round) and a `practice_days` view, all locked so only you can read your rows.
+2. **Create the tables.** The genki-lab project is connected to this repo through Supabase's GitHub integration, so every push to `main` applies new files in [`supabase/migrations`](supabase/migrations) to the database. The three there create `progress` (one row with your whole tracker), `rounds` (one row per trainer round) and a `practice_days` view, all locked so only you can read your rows. For a project without the integration, paste [`supabase/schema.sql`](supabase/schema.sql), the same thing in one file, into **SQL Editor** and press **Run**.
 3. **Send a code instead of a link.** Open **Authentication → Emails**, choose the **Magic link** template, and replace its body with:
 
    ```html
@@ -65,7 +65,7 @@ Progress is always saved in the browser you are using. With sync on, it is also 
    <p style="font-size:28px;letter-spacing:4px"><strong>{{ .Token }}</strong></p>
    ```
 
-   A code works everywhere, including a home-screen app on your phone, where email links often open in the wrong browser.
+   Do the same for **Confirm signup** if you haven't signed in yet, since your very first sign-in uses that one. A code works everywhere, including a home-screen app on your phone, where email links often open in the wrong browser. Supabase doesn't apply Auth settings from GitHub, so this step is always done in the dashboard. While you are there, set **Authentication → URL Configuration → Site URL** to `https://rohitrmohanty.github.io/genki-lab/` instead of the default `http://localhost:3000`.
 4. **Copy two values.** In **Project Settings → API Keys**, copy the **Project URL** and the **publishable** key (older projects call it the **anon** key). Never use the **secret** or **service_role** key here.
 5. **Add them to the site.** Edit `skills.json` on GitHub and fill in `meta.sync`:
 
@@ -80,6 +80,10 @@ Progress is always saved in the browser you are using. With sync on, it is also 
 ### Database changes
 
 The genki-lab project's tables were created by the files in `supabase/migrations/`. Supabase's GitHub integration watches this repo: when `main` is pushed, it applies any migration file it hasn't run yet. To change the database, add a new file there with a later timestamp in its name (for example `20270105120000_add_notes.sql`). Don't edit or rename the existing ones; Supabase has already applied them. `supabase/schema.sql` is the same setup as one file, for starting a fresh project by hand.
+
+### Changing the database later
+
+Add a new file to `supabase/migrations` named `YYYYMMDDHHMMSS_what_it_does.sql` and push to `main`. Supabase applies it and reports the result as a check on the commit. Never edit a migration that has already been applied; add a new one instead.
 
 ### Good to know
 

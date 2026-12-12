@@ -1,0 +1,4 @@
+# Supabase project settings for the GitHub integration.
+# Pushes to main apply any new files in supabase/migrations to the genki-lab project.
+# Supabase ignores Auth settings (like email templates) on production deploys, so those are set in the dashboard.
+project_id = "genki-lab"
