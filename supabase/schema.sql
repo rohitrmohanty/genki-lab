@@ -45,6 +45,8 @@ create policy "Own rounds" on public.rounds
 -- Let signed-in users reach the tables through the Data API (row-level security above still limits them
 -- to their own rows). Needed when "Grant API access to new tables automatically" is off.
 grant usage on schema public to anon, authenticated;
+-- Start from nothing, in case "Grant API access to new tables automatically" was left on.
+revoke all on public.progress, public.rounds from anon, authenticated;
 grant select, insert, update, delete on public.progress to authenticated;
 grant select, insert, update on public.rounds to authenticated;
 -- The keep-awake GitHub Action asks for one row without signing in. Row-level security has no rule for
@@ -64,4 +66,14 @@ select
   round(avg(avg_ms))                              as avg_ms
 from public.rounds
 group by user_id, day;
+revoke all on public.practice_days from anon, authenticated;
 grant select on public.practice_days to authenticated;
+
+-- If "Enable RLS on new tables automatically" is on, Supabase adds this function. The website's roles never
+-- create tables, so they don't need to run it.
+do $$ begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+  end if;
+end $$;
+
