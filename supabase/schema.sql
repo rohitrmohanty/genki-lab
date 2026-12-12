@@ -42,6 +42,15 @@ create policy "Own rounds" on public.rounds
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
 
+-- Let signed-in users reach the tables through the Data API (row-level security above still limits them
+-- to their own rows). Needed when "Grant API access to new tables automatically" is off.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.progress to authenticated;
+grant select, insert, update on public.rounds to authenticated;
+-- The keep-awake GitHub Action asks for one row without signing in. Row-level security has no rule for
+-- signed-out visitors, so it always gets an empty answer; it only keeps the project active.
+grant select on public.rounds to anon;
+
 -- Practice per day: rounds, answers and accuracy. Runs with your permissions, so it only shows your rows.
 create or replace view public.practice_days
 with (security_invoker = true) as
@@ -55,3 +64,4 @@ select
   round(avg(avg_ms))                              as avg_ms
 from public.rounds
 group by user_id, day;
+grant select on public.practice_days to authenticated;
