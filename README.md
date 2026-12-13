@@ -36,6 +36,20 @@ Each character remembers its last six answers. The chart colours it strong (last
 
 After a round you see your average answer time (from the character appearing to your answer), what you missed, and what you got right but slowly (over 3 seconds, or 5 in Type mode). "Drill these" practises the misses with their look-alikes, plus the slow ones.
 
+### Today
+
+The **Today** card at the top of the trainer plans each session:
+
+- **Reviews.** Every kana you have met has a review date. Right and quick moves it further out (1, 3, 7, 16, 35, 75, then 150 days); right but slow (over 3 seconds) keeps the same gap, because reading should be quick; wrong brings it back today. Answering a kana before its review date doesn't move it, so repeating one ten times in a sitting counts as one review. Up to 25 reviews a session.
+- **New kana.** Introduced a row at a time in Genki order: hiragana あ, か, さ… then dakuten and combinations, then katakana. You see the new row first (tap to hear each one), and each comes up twice. No more than 10 new a day, and none while 8 or more are still being learned, so new ones wait until the last ones stick.
+- **Missed** kana come back three questions later in the same session.
+
+Free practice, below the Today card, works as before, and its answers also count as reviews when a kana is due.
+
+### Your mix-ups
+
+Every answer is saved: what you were asked, what you picked or typed, and how long it took. Pairs you confuse (asked ね, answered れ) appear under **Your mix-ups**, are used first as wrong options, and **Drill your mix-ups** practises them in Reverse mode. With sync on, this covers all your devices.
+
 ### Words
 
 Switch Practise to Words for 93 short words (Genki I vocabulary and words you will see on the trip) that train what single characters can't: the small っ (きっぷ), long vowels (とうきょう, コーヒー) and small ゃゅょ (びょういん). Filter by All words, Small tsu, Long vowels or Combinations, in hiragana, katakana or both.
@@ -57,7 +71,7 @@ Progress is always saved in the browser you are using. With sync on, it is also 
 ### One-time setup (about 10 minutes)
 
 1. **Create a project.** Sign up at [supabase.com](https://supabase.com) with the email you want to sign in with, and create a free project. Any region near you is fine.
-2. **Create the tables.** The genki-lab project is connected to this repo through Supabase's GitHub integration, so every push to `main` applies new files in [`supabase/migrations`](supabase/migrations) to the database. The three there create `progress` (one row with your whole tracker), `rounds` (one row per trainer round) and a `practice_days` view, all locked so only you can read your rows. For a project without the integration, paste [`supabase/schema.sql`](supabase/schema.sql), the same thing in one file, into **SQL Editor** and press **Run**.
+2. **Create the tables.** The genki-lab project is connected to this repo through Supabase's GitHub integration, so every push to `main` applies new files in [`supabase/migrations`](supabase/migrations) to the database. The files there create `progress` (one row with your whole tracker), `rounds` (one row per trainer round) and a `practice_days` view, all locked so only you can read your rows. For a project without the integration, paste [`supabase/schema.sql`](supabase/schema.sql), the same thing in one file, into **SQL Editor** and press **Run**.
 3. **Make your login.** Open **Authentication → Users**, press **Add user → Create new user**, enter your email and a password, tick **Auto Confirm User**, and create it. This is the only account; the site has no sign-up button.
 4. **Copy two values.** In **Project Settings → API Keys**, copy the **Project URL** and the **publishable** key (older projects call it the **anon** key). Never use the **secret** or **service_role** key here.
 5. **Add them to the site.** Edit `skills.json` on GitHub and fill in `meta.sync`:
@@ -84,8 +98,8 @@ The genki-lab project's tables were created by the files in `supabase/migrations
 
   ```sql
   select * from practice_days order by day desc;                 -- rounds, answers and accuracy per day
-  select unnest(missed) as kana, count(*) from rounds
-    group by 1 order by 2 desc limit 10;                         -- the kana you miss most
+  select * from confusion_pairs order by times desc;             -- what you mix up with what
+  select * from kana_stats order by accuracy, median_ms desc;    -- each kana's accuracy and speed, last 30 days
   ```
 
 ## Edit the content

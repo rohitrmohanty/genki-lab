@@ -6,6 +6,7 @@
   "use strict";
 
   const QUEUE_KEY = "roadToJapan.roundsQueue";
+  const ANSWERS_KEY = "roadToJapan.answers";   // every answer, kept here (last 3000) and uploaded to the answers table
   const EMAIL_KEY = "roadToJapan.syncEmail";
   let client = null, user = null, hooks = null;
   let status = "off", message = "", lastSynced = 0, timer = null, pulling = null, again = false;
@@ -166,12 +167,27 @@
   function readQ() { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch (e) { return []; } }
   function writeQ(q) { try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch (e) {} }
 
-  function logRound(r) {
+  function readA() { try { return JSON.parse(localStorage.getItem(ANSWERS_KEY) || "[]"); } catch (e) { return []; } }
+  function writeA(a) {
+    // Keep the newest 3000; drop uploaded ones first.
+    if (a.length > 3000) {
+      let extra = a.length - 3000;
+      a = a.filter(x => !(x.up && extra > 0 && extra--));
+      if (a.length > 3000) a = a.slice(-3000);
+    }
+    try { localStorage.setItem(ANSWERS_KEY, JSON.stringify(a)); } catch (e) {}
+  }
+
+  function logRound(r, answers) {
     const row = Object.assign({
       client_id: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10),
       played_at: new Date().toISOString()
     }, r);
     writeQ(readQ().concat([row]).slice(-500));
+    if (answers && answers.length) {
+      writeA(readA().concat(answers.map((a, i) => Object.assign({}, a,
+        { client_id: row.client_id + "-" + i, round_client_id: row.client_id, up: false }))));
+    }
     if (user) flushRounds().catch(fail);
   }
 
@@ -183,6 +199,42 @@
     if (error) throw error;
     const sent = new Set(q.map(r => r.client_id));
     writeQ(readQ().filter(r => !sent.has(r.client_id)));
+    await flushAnswers();
+  }
+
+  async function flushAnswers() {
+    const todo = readA().filter(a => !a.up);
+    for (let i = 0; i < todo.length; i += 500) {
+      const batch = todo.slice(i, i + 500);
+      const rows = batch.map(a => {
+        const r = Object.assign({}, a, { user_id: user.id }); delete r.up; return r;
+      });
+      const { error } = await client.from("answers").upsert(rows, { onConflict: "client_id", ignoreDuplicates: true });
+      if (error) throw error;
+      const done = new Set(batch.map(a => a.client_id));
+      writeA(readA().map(a => done.has(a.client_id) ? Object.assign(a, { up: true }) : a));
+    }
+  }
+
+  // Pairs you've mixed up in the last 60 days, most frequent first: [{ item, picked_item, times }].
+  // Signed in: from the confusion_pairs view (all your devices) plus answers not uploaded yet. Otherwise: this device.
+  async function confusions() {
+    const since = Date.now() - 60 * 86400000;
+    const local = readA().filter(a => !a.correct && a.picked_item && a.picked_item !== a.item && Date.parse(a.answered_at) > since);
+    const counts = {};
+    const add = (item, picked, n) => { const k = item + "|" + picked; counts[k] = (counts[k] || 0) + n; };
+    let fromServer = false;
+    if (user && client) {
+      try {
+        const { data, error } = await client.from("confusion_pairs").select("item,picked_item,times").order("times", { ascending: false }).limit(300);
+        if (error) throw error;
+        (data || []).forEach(r => add(r.item, r.picked_item, Number(r.times) || 0));
+        fromServer = true;
+      } catch (e) {}
+    }
+    local.filter(a => !fromServer || !a.up).forEach(a => add(a.item, a.picked_item, 1));
+    return Object.keys(counts).map(k => { const i = k.indexOf("|"); return { item: k.slice(0, i), picked_item: k.slice(i + 1), times: counts[k] }; })
+      .sort((a, b) => b.times - a.times);
   }
 
   // ---------- signing in with email and password ----------
@@ -230,8 +282,9 @@
   }
 
   window.Sync = {
-    init, changed, pull, logRound, signIn, signOut,
-    info: () => ({ status, message, lastSynced, email: user ? user.email : "", savedEmail: savedEmail(), queued: readQ().length }),
+    init, changed, pull, logRound, confusions, signIn, signOut,
+    info: () => ({ status, message, lastSynced, email: user ? user.email : "", savedEmail: savedEmail(), queued: readQ().length,
+      answersWaiting: readA().filter(a => !a.up).length }),
     _merge: merge
   };
 })();

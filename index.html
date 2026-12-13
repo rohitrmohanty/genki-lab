@@ -283,6 +283,14 @@
   .qfb.good { color: var(--good); }
   .qfb.bad { color: var(--bad); }
   .big { font: 800 48px/1 var(--sans); color: var(--text); }
+  .today { border-top: 6px solid var(--accent); }
+  .today h2 .jp { color: var(--muted); font-weight: 400; }
+  .today-n { font-size: 17px; margin: 4px 0 2px; }
+  .today-n .kana { font-size: 20px; letter-spacing: .08em; }
+  .mix { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mix .pill .kana { font-size: 18px; }
+  .kgrid.meet .cell { min-height: 84px; }
+  .kgrid.meet .cell b { font-size: 40px; }
 
   /* ---------- sync ---------- */
   .sync-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -349,7 +357,8 @@
     get state() { return state; },
     save: function () { save(state); },
     esc: function (s) { return esc(s); },
-    logRound: function (r) { if (window.Sync) window.Sync.logRound(r); }
+    logRound: function (r, answers) { if (window.Sync) window.Sync.logRound(r, answers); },
+    confusions: function () { return window.Sync ? window.Sync.confusions() : Promise.resolve([]); }
   };
 
   // ---------- data ----------
@@ -570,7 +579,9 @@
     var kana = branches.filter(function (x) { return x.id === "kana"; })[0] || branches[0];
     h += '<a class="lcard" href="#train" ' + lineVars(kana) + '><div class="lc-top"><span class="lbadge">練</span>' +
       '<div class="lc-name"><div class="name">Kana trainer</div><div class="jp">練習 · practice</div></div></div>' +
-      '<p>Drill hiragana and katakana. New and weak characters come up more often.</p>' +
+      '<p>' + (ks.today.review || ks.today.fresh
+        ? '<b>Today:</b> ' + [ks.today.review ? ks.today.review + ' to review' : '', ks.today.fresh ? ks.today.fresh + ' new' : ''].filter(Boolean).join(' · ')
+        : 'All caught up' + (ks.today.nextDue ? '. Next review ' + esc(ks.today.nextDue) : '') + '.') + '</p>' +
       '<div class="count">Hiragana ' + ks.h.strong + ' / ' + ks.h.total + ' strong · Katakana ' + ks.k.strong + ' / ' + ks.k.total + ' strong</div></a>';
 
     h += '<h2 class="lines-h">Lines <span>路線</span></h2>';

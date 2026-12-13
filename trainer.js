@@ -358,6 +358,7 @@
     // Prefer characters you chose to practise, so early rows are not padded with kana you have not met yet.
     const look = shuffle((LOOK[target.id] || []).map(id => BY_ID[id]));
     const inPool = c => pool.indexOf(c) >= 0;
+    (PERSONAL[target.id] || []).slice(0, 2).map(id => BY_ID[id]).forEach(tryAdd);
     look.filter(inPool).slice(0, 2).forEach(tryAdd);
     shuffle(pool.filter(i => i.set === target.set)).slice(0, 2).forEach(tryAdd);
     shuffle(pool.slice()).forEach(tryAdd);
@@ -372,6 +373,97 @@
   // Correct answers slower than this are listed as "slow" after a round.
   const SLOW_MS = { tap: 3000, rev: 3000, type: 5000 };
   const SLOW_MS_WORDS = { tap: 5000, rev: 5000, type: 9000 };
+  const isSlow = (t, mode, ms) => ms > (t.word ? SLOW_MS_WORDS : SLOW_MS)[mode];
+
+  // ---------- spaced review ----------
+  // Each kana has a review date. Right and quick moves it further out (1, 3, 7, 16, 35, 75, 150 days); right but
+  // slow keeps the same gap, because reading should be quick; wrong brings it back today. Answers before the
+  // review date don't move it, so answering the same kana ten times in one sitting counts as one review.
+  const STEPS = [1, 3, 7, 16, 35, 75, 150];
+  const DAY = 86400000;
+  function dayStart(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  function schedule(rec, correct, slow, now) {
+    if (!correct) { rec.iv = 0; rec.due = now; return; }
+    if (rec.iv && (rec.due || 0) > now) return;
+    const cur = rec.iv || 0;
+    const next = slow ? Math.max(1, cur) : (STEPS.find(x => x > cur) || cur * 2);
+    rec.iv = next;
+    rec.due = dayStart(now) + next * DAY + 3 * 3600000;   // 3am on the day it's due, so it's ready that morning
+  }
+
+  // The order Today introduces new kana: hiragana row by row (あ, か, さ…), then dakuten and combinations,
+  // then katakana the same way. Long rows are split into groups of five.
+  const PATH = [];
+  ["h", "k"].forEach(sc => LAYOUT[sc].forEach(block => block.rows.forEach(row => {
+    const ids = row.filter(Boolean).map(it => it.id);
+    for (let i = 0; i < ids.length; i += 5) PATH.push({ script: sc, ids: ids.slice(i, i + 5) });
+  })));
+  const PATH_IDS = PATH.reduce((a, g) => a.concat(g.ids), []);
+  const NEW_PER_DAY = 10;      // at most this many new kana a day
+  const MAX_LEARNING = 8;      // no new kana while this many are still being learned (not yet past their first review)
+  const MAX_REVIEWS = 25;      // reviews in one Today session; the rest wait for the next one
+
+  function todayPlan(state) {
+    const stats = (state && state.kana) || {}, now = Date.now(), today = dayStart(now);
+    const met = id => !!(stats[id] && stats[id].n > 0);
+    const due = PATH_IDS.filter(id => met(id) && (stats[id].due || 0) <= now)
+      .sort((a, b) => (stats[a].iv || 0) - (stats[b].iv || 0) || (stats[a].due || 0) - (stats[b].due || 0));
+    const learning = PATH_IDS.filter(id => met(id) && !(stats[id].iv >= 1)).length;
+    const newToday = PATH_IDS.filter(id => met(id) && (stats[id].first || 0) >= today).length;
+    const unmet = PATH_IDS.some(id => !met(id));
+    let fresh = [], blocked = "";
+    if (unmet) {
+      if (learning >= MAX_LEARNING) blocked = "learning";
+      else if (newToday >= NEW_PER_DAY) blocked = "daily";
+      else fresh = PATH.find(g => g.ids.some(id => !met(id))).ids.filter(id => !met(id)).slice(0, NEW_PER_DAY - newToday);
+    }
+    const later = PATH_IDS.filter(id => met(id) && (stats[id].due || 0) > now).map(id => stats[id].due).sort((a, b) => a - b);
+    const nextDue = later[0] || 0;
+    const count = (sc, f) => PATH_IDS.filter(id => id[0] === sc && f(id)).length;
+    return {
+      due: due.slice(0, MAX_REVIEWS), dueTotal: due.length, fresh, blocked, learning,
+      nextDue, nextDueCount: later.filter(t => dayStart(t) === dayStart(nextDue)).length,
+      met: { h: count("h", met), k: count("k", met) }, total: { h: count("h", () => true), k: count("k", () => true) }
+    };
+  }
+
+  // Questions for Today: new kana early, mixed with reviews, then each new one once more near the end.
+  function todayQueue(plan) {
+    const reviews = shuffle(plan.due.slice()), firsts = shuffle(plan.fresh.slice()), q = [];
+    while (firsts.length || reviews.length) {
+      if (firsts.length) q.push(firsts.shift());
+      if (reviews.length) q.push(reviews.shift());
+    }
+    const seconds = shuffle(plan.fresh.slice());
+    if (seconds.length > 1 && seconds[0] === q[q.length - 1]) seconds.push(seconds.shift());
+    return q.concat(seconds);
+  }
+
+  function whenText(t) {
+    const d = dayStart(t), today = dayStart(Date.now());
+    if (d <= today) return "today";
+    if (d === dayStart(today + DAY + 3600000)) return "tomorrow";
+    return "on " + new Date(t).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  }
+
+  // ---------- your own mix-ups ----------
+  // Pairs you have confused (asked ね, answered れ), from your answer history. They become wrong options
+  // first, and the "Your mix-ups" drill.
+  let MIXUPS = [], PERSONAL = {};
+  function setMixups(rows) {
+    MIXUPS = (rows || []).filter(r => BY_ID[r.item] && BY_ID[r.picked_item] && !BY_ID[r.item].word);
+    PERSONAL = {};
+    MIXUPS.forEach(r => {
+      [[r.item, r.picked_item], [r.picked_item, r.item]].forEach(([a, b]) => {
+        if (BY_ID[a].script !== BY_ID[b].script) return;
+        (PERSONAL[a] = PERSONAL[a] || []).indexOf(b) < 0 && PERSONAL[a].push(b);
+      });
+    });
+  }
+  function loadMixups() {
+    if (!ctx || !ctx.confusions) return;
+    ctx.confusions().then(rows => { setMixups(rows); const el = $("mixups"); if (el) { el.outerHTML = mixupsHtml(); wireMixups(); } }, () => {});
+  }
 
   // ---------- speech ----------
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
@@ -410,6 +502,7 @@
     ctx.save();
     if (!keyBound) { document.addEventListener("keydown", onKey); keyBound = true; }
     showSetup();
+    loadMixups();
   }
 
   function seg(key, opts) {
@@ -445,8 +538,11 @@
 
     let h = `<a class="back" href="${backTo}">← ${backTo === "#kana" ? "Kana line" : "All lines"}</a>
       <div class="bhead"><h1>Kana trainer <span class="jp">練習</span></h1>
-      <p class="why">Drill kana until reading it is automatic. Weak and new ones come up more often.</p></div>
+      <p class="why">Drill kana until reading it is automatic. Today plans your session; free practice is below.</p></div>
+      ${todayCardHtml()}
+      ${mixupsHtml()}
       <div class="card">
+        <h2>Free practice</h2>
         <div class="lbl">Practise</div>${seg("what", [["chars", "Characters"], ["words", "Words"]])}
         ${words ? '<p class="desc">Short words for the small っ, long vowels and small ゃゅょ. Wrong options differ by just one of these.</p>' : ""}
         <div class="lbl">Script</div>${seg("script", [["h", "ひらがな"], ["k", "カタカナ"], ["b", "Both"]])}
@@ -488,7 +584,65 @@
     if ($("clearsets")) $("clearsets").onclick = () => { c.sets = []; ctx.save(); showSetup(); };
     if ($("snd")) $("snd").onchange = e => { c.sound = e.target.checked; ctx.save(); };
     $("start").onclick = () => start();
+    if ($("today")) $("today").onclick = startToday;
+    wireMixups();
     wireSay();
+  }
+
+  function todayCardHtml() {
+    const p = todayPlan(ctx.state), n = p.due.length + p.fresh.length;
+    const kana = ids => `<span class="kana">${ids.map(id => BY_ID[id].kana).join(" ")}</span>`;
+    let h = '<div class="card today"><h2>Today <span class="jp">今日</span></h2>';
+    if (n) {
+      h += `<div class="today-n">${p.due.length ? `<b>${p.due.length}</b> to review` : ""}${p.due.length && p.fresh.length ? " · " : ""}` +
+        `${p.fresh.length ? `<b>${p.fresh.length}</b> new: ${kana(p.fresh)}` : ""}</div>`;
+      if (p.dueTotal > p.due.length) h += `<p class="desc">${p.dueTotal - p.due.length} more reviews wait for your next session.</p>`;
+      if (p.blocked === "learning") h += `<p class="desc">New kana wait until the ones you're learning stick (${p.learning} still learning).</p>`;
+      if (p.blocked === "daily") h += `<p class="desc">That's ${NEW_PER_DAY} new kana for today. More tomorrow.</p>`;
+      h += '<button class="act" id="today">Start today\'s practice</button>';
+    } else {
+      h += '<div class="today-n">All caught up</div>' +
+        `<p class="desc">${p.nextDue ? `Next review ${whenText(p.nextDue)}: ${p.nextDueCount} kana. ` : ""}${p.blocked === "daily" ? "More new kana tomorrow." : ""}</p>`;
+    }
+    h += `<p class="desc">Met so far: hiragana ${p.met.h} of ${p.total.h}, katakana ${p.met.k} of ${p.total.k}.</p></div>`;
+    return h;
+  }
+
+  function mixupsHtml() {
+    const top = MIXUPS.slice(0, 6);
+    if (!top.length) return '<div id="mixups"></div>';
+    return `<div class="card" id="mixups"><h2>Your mix-ups</h2><div class="mix">` +
+      top.map(r => `<span class="pill"><span class="kana">${BY_ID[r.item].kana}</span> read as <span class="kana">${BY_ID[r.picked_item].kana}</span> ×${r.times}</span>`).join("") +
+      '</div><button class="act undo" id="mixdrill">Drill your mix-ups</button></div>';
+  }
+  function wireMixups() {
+    if (!$("mixdrill")) return;
+    $("mixdrill").onclick = () => {
+      const ids = [];
+      MIXUPS.slice(0, 8).forEach(r => [r.item, r.picked_item].forEach(id => { if (ids.indexOf(id) < 0) ids.push(id); }));
+      start(ids.map(id => BY_ID[id]), { mode: "rev" });
+    };
+  }
+
+  function startToday() {
+    const plan = todayPlan(ctx.state);
+    const queue = todayQueue(plan);
+    if (!queue.length) return;
+    const scripts = new Set(queue.map(id => id[0]));
+    // Wrong options come from kana you've met (plus today's new ones), so they're ones you can tell apart.
+    const optPool = PATH_IDS.filter(id => scripts.has(id[0]) && ((ctx.state.kana[id] || {}).n > 0 || plan.fresh.indexOf(id) >= 0)).map(id => BY_ID[id]);
+    const go = () => start(queue.filter((id, i) => queue.indexOf(id) === i).map(id => BY_ID[id]), { queue, today: true, optPool });
+    if (!plan.fresh.length) { go(); return; }
+    app.innerHTML = `
+      <div class="bhead"><h1>New today <span class="jp">新しい</span></h1>
+      <p class="why">Say each one out loud${canSpeak ? " (tap to hear it)" : ""}, then start. They'll come up twice in today's practice.</p></div>
+      <div class="card"><div class="kgrid meet" style="grid-template-columns:repeat(${Math.min(plan.fresh.length, 5)},1fr)">` +
+      plan.fresh.map(id => `<button class="cell" data-say="${BY_ID[id].kana}"><b>${BY_ID[id].kana}</b><small>${BY_ID[id].roma}</small></button>`).join("") +
+      `</div></div><button class="act" id="meetgo">Start · ${queue.length} questions</button>
+      <button class="act undo" id="meetback">Back</button>`;
+    wireSay();
+    $("meetgo").onclick = go;
+    $("meetback").onclick = showSetup;
   }
 
   function wordChartHtml() {
@@ -533,12 +687,15 @@
   }
 
   // ---------- quiz ----------
-  function start(custom) {
+  function start(custom, opts) {
+    opts = opts || {};
     const pool = custom || buildPool(cfg());
     if (!pool.length) return;
     session = {
-      pool, custom, len: cfg().len, asked: 0, right: 0, start: Date.now(), missed: {}, recent: [],
-      target: null, locked: false, mode: cfg().mode,
+      pool, custom, len: opts.queue ? 0 : cfg().len, asked: 0, right: 0, start: Date.now(), missed: {}, recent: [],
+      target: null, locked: false, mode: opts.mode || cfg().mode,
+      queue: opts.queue ? opts.queue.slice() : null, today: !!opts.today, optPool: opts.optPool || pool, log: [],
+      rid: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10),
       both: new Set(pool.map(p => p.script)).size > 1,
       lookOnly: !custom && cfg().what !== "words" && cfg().sets.length === 1 && cfg().sets[0] === "look",
       words: !!pool[0].word,
@@ -569,7 +726,10 @@
         const t = session.target;
         // A Japanese keyboard turns "ka" into か as you type, so accept the kana itself too.
         const right = t.word ? matchTyped(t.units, $("qin").value) : t.ok.indexOf(v) >= 0;
-        finish(right || toHira(v) === toHira(t.kana), v);
+        // For a mix-up record, work out which character the typed answer belongs to.
+        const meant = t.word ? null : (BY_ID[t.script + ":" + toHira(v)] || BY_ID[t.script + ":" + toKata(v)] ||
+          ITEMS.find(i => i.script === t.script && i.set !== "ext" && i.ok.indexOf(v) >= 0) || null);
+        finish(right || toHira(v) === toHira(t.kana), v, $("qin").value.trim(), meant ? meant.id : null);
       };
     }
     next();
@@ -579,10 +739,18 @@
     const s = session;
     if (!s || !$("qprompt")) { session = null; return; }
     if (s.len && s.asked >= s.len) { showResults(); return; }
+    if (s.queue && !s.queue.length && !s.due.length) { showResults(); return; }
     // A missed character comes back three questions later, before it fades.
     let t = null;
-    const di = s.due.findIndex(d => d.at <= s.asked);
+    let di = s.due.findIndex(d => d.at <= s.asked);
+    if (di < 0 && s.queue && !s.queue.length) di = 0;   // Today: only missed ones left, so take the next one
     if (di >= 0) { t = BY_ID[s.due[di].id]; s.due.splice(di, 1); }
+    if (!t && s.queue) {
+      // Today: the planned order, but never the same kana twice in a row
+      let k = 0;
+      if (s.queue.length > 1 && s.queue[0] === s.recent[s.recent.length - 1]) k = 1;
+      t = BY_ID[s.queue.splice(k, 1)[0]];
+    }
     if (!t) {
       let pool = s.pool;
       if (s.mode === "rev") { const p = pool.filter(i => !isRare(i)); if (p.length) pool = p; }
@@ -604,7 +772,7 @@
     if (s.mode === "type") {
       const inp = $("qin"); inp.value = ""; inp.focus();
     } else {
-      const opts = s.words ? wordOptions(t, s.mode) : options(t, s.pool);
+      const opts = s.words ? wordOptions(t, s.mode) : options(t, s.optPool);
       s.opts = opts;
       const box = $("qopts");
       box.innerHTML = opts.map((o, i) =>
@@ -617,17 +785,19 @@
           const k = opts.findIndex(x => x.kana === t.kana);
           if (k >= 0) box.children[k].classList.add("right");
         }
-        finish(right, s.mode === "rev" ? `${o.kana} (${o.roma})` : `${o.roma} (${o.kana})`);
+        finish(right, s.mode === "rev" ? `${o.kana} (${o.roma})` : `${o.roma} (${o.kana})`, o.kana, o.id || (BY_ID["w:" + o.kana] ? "w:" + o.kana : null));
       });
     }
     s.shownAt = Date.now();
     updateProg();
   }
 
-  function finish(correct, picked) {
-    const s = session, t = s.target;
+  function finish(correct, picked, raw, pickedItem) {
+    const s = session, t = s.target, now = Date.now(), ms = now - s.shownAt;
     s.locked = true; s.asked++;
-    s.times.push({ id: t.id, ms: Date.now() - s.shownAt, ok: correct });
+    s.times.push({ id: t.id, ms, ok: correct });
+    s.log.push({ item: t.id, mode: s.mode, correct, picked: raw == null ? null : String(raw).slice(0, 40),
+      picked_item: correct ? t.id : (pickedItem || null), ms, answered_at: new Date(now).toISOString() });
     if (correct) s.right++;
     else {
       s.missed[t.id] = (s.missed[t.id] || 0) + 1;
@@ -635,7 +805,9 @@
     }
     const stats = ctx.state.kana;
     const rec = stats[t.id] || (stats[t.id] = { h: "", n: 0 });
-    rec.h = (rec.h + (correct ? "1" : "0")).slice(-6); rec.n++; rec.t = Date.now();
+    rec.h = (rec.h + (correct ? "1" : "0")).slice(-6); rec.n++; rec.t = now;
+    if (!rec.first) rec.first = now;
+    schedule(rec, correct, isSlow(t, s.mode, ms), now);
     ctx.save();
     if (cfg().sound) speak(t.kana);
 
@@ -654,8 +826,10 @@
 
   function updateProg() {
     const s = session;
-    $("qprog").textContent = (s.len ? `${s.asked} / ${s.len}` : `${s.asked} answered`) + ` · ${s.right} right`;
-    $("qbar").style.width = (s.len ? Math.round((s.asked / s.len) * 100) : (s.asked ? Math.round((s.right / s.asked) * 100) : 0)) + "%";
+    // Today: answered so far, plus the one on screen, plus what's left (including missed ones coming back)
+    const total = s.queue ? s.asked + s.queue.length + s.due.length + (s.locked ? 0 : 1) : s.len;
+    $("qprog").textContent = (total ? `${s.asked} / ${total}` : `${s.asked} answered`) + ` · ${s.right} right`;
+    $("qbar").style.width = (total ? Math.round((s.asked / total) * 100) : (s.asked ? Math.round((s.right / s.asked) * 100) : 0)) + "%";
   }
 
   function onKey(e) {
@@ -700,15 +874,25 @@
 
     // Keep a record of the round (uploaded to the rounds table when sync is on).
     if (ctx.logRound && s.asked) ctx.logRound({
+      client_id: s.rid,
       what: s.words ? "words" : "chars", mode: s.mode, script: s.both ? "b" : s.pool[0].script,
       asked: s.asked, correct: s.right, seconds: secs, avg_ms: Math.round(avg * 1000),
       missed: missed.map(it => it.kana), slow: slow.map(it => it.kana)
-    });
+    }, s.log);
+    setTimeout(loadMixups, 1500);
+
+    if (s.today) {
+      const p = todayPlan(ctx.state);
+      const next = p.nextDue ? ` Next review ${whenText(p.nextDue)}: ${p.nextDueCount} kana.` : "";
+      note = p.due.length ? `${p.due.length} review${p.due.length > 1 ? "s are" : " is"} still waiting; start Today again to finish them.`
+        : `Today's practice is done.${next}` +
+          (p.fresh.length ? ` If you have time, the next ${p.fresh.length} new kana (${p.fresh.map(id => BY_ID[id].kana).join(" ")}) are ready too.` : "");
+    }
 
     const pill = (it, extra) => `<button class="pill" data-say="${it.kana}"><span class="kana">${it.kana}</span> ${it.roma}${extra || ""}</button>`;
 
     app.innerHTML = `
-      <div class="bhead"><h1>${perfect ? "Clean run" : "Done"}</h1></div>
+      <div class="bhead"><h1>${s.today ? "Today done" : perfect ? "Clean run" : "Done"}</h1></div>
       <div class="card" style="text-align:center">
         <div class="big">${s.right} / ${s.asked}</div>
         <div class="small" style="margin-top:8px">${fmt(secs)} · ${avg.toFixed(1)} s average answer</div>
@@ -719,10 +903,10 @@
         ${slow.length ? `<div class="lbl">Right but slow</div><div class="pills">${slow.map(it => pill(it, ` · ${(slowest[it.id] / 1000).toFixed(1)}s`)).join("")}</div>` : ""}
         </div>
         <button class="act" id="rdrill">${missed.length ? "Drill these with their look-alikes" : "Drill the slow ones"}</button>` : ""}
-      <button class="act ${missed.length || slow.length ? "undo" : ""}" id="ragain">Go again</button>
-      <button class="act undo" id="rsetup">Change settings</button>`;
+      ${s.today ? "" : `<button class="act ${missed.length || slow.length ? "undo" : ""}" id="ragain">Go again</button>`}
+      <button class="act undo" id="rsetup">${s.today ? "Back to the trainer" : "Change settings"}</button>`;
     if ($("rdrill")) $("rdrill").onclick = () => start(drill);
-    $("ragain").onclick = () => start(s.custom);
+    if ($("ragain")) $("ragain").onclick = () => start(s.custom);
     $("rsetup").onclick = () => showSetup();
     wireSay();
     window.scrollTo(0, 0);
@@ -739,11 +923,13 @@
       });
       return { strong, total };
     };
-    return { h: count("h"), k: count("k") };
+    const p = todayPlan(state);
+    return { h: count("h"), k: count("k"), today: { review: p.due.length, fresh: p.fresh.length, nextDue: p.nextDue ? whenText(p.nextDue) : "" } };
   }
 
   window.KanaTrainer = {
     render, summary, presets: Object.keys(PRESETS),
-    _test: { ITEMS, BY_ID, LOOK, options, collide, buildPool, WITEMS, tokenize, display, matchTyped, mutations, wordOptions }
+    _test: { ITEMS, BY_ID, LOOK, options, collide, buildPool, WITEMS, tokenize, display, matchTyped, mutations, wordOptions,
+      todayPlan, todayQueue, schedule, PATH, setMixups, get PERSONAL() { return PERSONAL; } }
   };
 })();
