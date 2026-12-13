@@ -307,10 +307,11 @@
 
   // ---------- scoring ----------
   // Each character keeps its last six answers as a string of 1s and 0s.
+  // Strong means right and quick four times running (rec.f keeps the last four: 1 = right and quick).
   function level(rec) {
     if (!rec || !rec.h) return "new";
     const h = rec.h;
-    if (h.length >= 4 && h.slice(-4) === "1111") return "strong";
+    if ((rec.f || "").slice(-4) === "1111") return "strong";
     const ones = h.split("").filter(c => c === "1").length;
     return ones / h.length < 0.6 ? "weak" : "shaky";
   }
@@ -495,6 +496,8 @@
     st.kana = st.kana || {};
     st.trainer = Object.assign({ what: "chars", script: "h", mode: "tap", sets: ROWS.slice(), wsets: ["all"], len: 20, sound: true }, st.trainer || {});
     backTo = "#";
+    if (!keyBound) { document.addEventListener("keydown", onKey); keyBound = true; }
+    if (presetName === "progress") { ctx.save(); showProgress(); return; }
     if (presetName && PRESETS[presetName]) {
       Object.assign(st.trainer, JSON.parse(JSON.stringify(PRESETS[presetName])));
       backTo = "#kana";
@@ -604,7 +607,8 @@
       h += '<div class="today-n">All caught up</div>' +
         `<p class="desc">${p.nextDue ? `Next review ${whenText(p.nextDue)}: ${p.nextDueCount} kana. ` : ""}${p.blocked === "daily" ? "More new kana tomorrow." : ""}</p>`;
     }
-    h += `<p class="desc">Met so far: hiragana ${p.met.h} of ${p.total.h}, katakana ${p.met.k} of ${p.total.k}.</p></div>`;
+    h += `<p class="desc">Met so far: hiragana ${p.met.h} of ${p.total.h}, katakana ${p.met.k} of ${p.total.k}. ` +
+      '<a class="linkbtn" style="font-size:13px" href="#train/progress">See your progress →</a></p></div>';
     return h;
   }
 
@@ -650,7 +654,8 @@
     const stats = ctx.state.kana;
     let h = '<div class="legend"><span><i class="strong"></i>Strong</span><span><i class="shaky"></i>Shaky</span>' +
       '<span><i class="weak"></i>Weak</span><span><i></i>Not tried</span></div>' +
-      '<p class="desc" style="margin:0 0 6px">Rōmaji spells long vowels out: とう is tou, コー is koo.' + (canSpeak ? " Tap a word to hear it." : "") + '</p>';
+      '<p class="desc" style="margin:0 0 6px">Strong means right and quick four times running (under 5 seconds, or 9 when typing). ' +
+      'Rōmaji spells long vowels out: とう is tou, コー is koo.' + (canSpeak ? " Tap a word to hear it." : "") + '</p>';
     scripts.forEach(s => {
       h += `<div class="sec-t">${s === "h" ? "Hiragana words" : "Katakana words"}</div><div class="wgrid">`;
       WITEMS.filter(w => w.script === s).forEach(w => {
@@ -665,8 +670,9 @@
     const scripts = cfg().script === "b" ? ["h", "k"] : [cfg().script];
     const stats = ctx.state.kana;
     let h = '<div class="legend"><span><i class="strong"></i>Strong</span><span><i class="shaky"></i>Shaky</span>' +
-      '<span><i class="weak"></i>Weak</span><span><i></i>Not tried</span></div>';
-    if (canSpeak) h += '<p class="desc" style="margin:0 0 6px">Tap a character to hear it.</p>';
+      '<span><i class="weak"></i>Weak</span><span><i></i>Not tried</span></div>' +
+      '<p class="desc" style="margin:0 0 6px">Strong means right and quick four times running (under 3 seconds, or 5 when typing).' +
+      (canSpeak ? " Tap a character to hear it." : "") + '</p>';
     scripts.forEach(s => {
       if (scripts.length > 1) h += `<div class="lbl">${s === "h" ? "Hiragana" : "Katakana"}</div>`;
       LAYOUT[s].forEach(block => {
@@ -805,9 +811,11 @@
     }
     const stats = ctx.state.kana;
     const rec = stats[t.id] || (stats[t.id] = { h: "", n: 0 });
+    const quick = correct && !isSlow(t, s.mode, ms);
     rec.h = (rec.h + (correct ? "1" : "0")).slice(-6); rec.n++; rec.t = now;
+    rec.f = ((rec.f || "") + (quick ? "1" : "0")).slice(-4);
     if (!rec.first) rec.first = now;
-    schedule(rec, correct, isSlow(t, s.mode, ms), now);
+    schedule(rec, correct, !quick, now);
     ctx.save();
     if (cfg().sound) speak(t.kana);
 
@@ -912,6 +920,197 @@
     window.scrollTo(0, 0);
   }
 
+  // ---------- progress page ----------
+  let progressData = null;
+  const PDAYS = 30;
+  function dkey(t) { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function dlabel(key) { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+  function secs(ms) { return (ms / 1000).toFixed(1) + " s"; }
+
+  function showProgress() {
+    session = null;
+    app.innerHTML = `<a class="back" href="#train">← Kana trainer</a>
+      <div class="bhead"><h1>Progress <span class="jp">進歩</span></h1><p class="why" id="psrc">Loading your answers…</p></div>
+      <div id="pbody"></div>`;
+    const done = d => { progressData = d || { days: [], kana: [], source: "device" }; drawProgress(); };
+    (ctx.progressData ? ctx.progressData() : Promise.resolve(null)).then(done, () => done(null));
+    loadMixups();
+  }
+
+  function drawProgress() {
+    const body = $("pbody"); if (!body || !progressData) return;
+    const d = progressData, stats = ctx.state.kana, today = dayStart(Date.now());
+    $("psrc").textContent = d.source === "all"
+      ? "From all your devices. Charts cover the last 30 days."
+      : "From this device only (sign in on the home page to include your other devices). Charts cover the last 30 days.";
+
+    // the last 30 calendar days, oldest first, with empty days filled in
+    const byDay = {}; d.days.forEach(x => { byDay[x.day] = x; });
+    const days = [];
+    for (let i = PDAYS - 1; i >= 0; i--) {
+      const key = dkey(today - i * DAY + 12 * 3600000);
+      const x = byDay[key] || { day: key, answers: 0, correct: 0, avg_ms: 0 };
+      days.push({ day: key, answers: +x.answers || 0, correct: +x.correct || 0, avg_ms: +x.avg_ms || 0 });
+    }
+    let streak = 0;
+    for (let i = days.length - 1; i >= 0; i--) {
+      if (days[i].answers) streak++;
+      else if (i === days.length - 1) continue;   // today not practised yet: count from yesterday
+      else break;
+    }
+    const practised = days.filter(x => x.answers).length;
+    const met = id => stats[id] && stats[id].n > 0;
+    const cover = sc => {
+      const ids = PATH_IDS.filter(id => id[0] === sc);
+      return { total: ids.length, met: ids.filter(met).length, strong: ids.filter(id => level(stats[id]) === "strong").length };
+    };
+    const H = cover("h"), K = cover("k");
+    const trip = ctx.state.trip ? Math.round((new Date(ctx.state.trip + "T00:00:00") - today) / DAY) : null;
+
+    const tile = (label, value, note) => `<div class="tile"><div class="tl">${label}</div><div class="tv">${value}</div>${note ? `<div class="tn">${note}</div>` : ""}</div>`;
+    const covBar = (name, c) => `<div class="cov"><div class="cov-h"><span>${name}</span><span>${c.strong} strong · ${c.met} met · ${c.total}</span></div>
+      <div class="cov-bar" role="img" aria-label="${name}: ${c.strong} strong, ${c.met} met, of ${c.total}">
+      <i class="cs" style="width:${100 * c.strong / c.total}%"></i><i class="cm" style="width:${100 * (c.met - c.strong) / c.total}%"></i></div></div>`;
+
+    const known = (d.kana || []).filter(x => BY_ID[x.item] && +x.answers >= 3);
+    const slowest = known.filter(x => +x.median_ms > 0).sort((a, b) => b.median_ms - a.median_ms).slice(0, 8);
+    const shaky = known.filter(x => +x.accuracy < 100).sort((a, b) => a.accuracy - b.accuracy || b.answers - a.answers).slice(0, 8);
+    const pills = (rows, f) => rows.length ? `<div class="mix">${rows.map(x => `<button class="pill" data-say="${BY_ID[x.item].kana}"><span class="kana">${BY_ID[x.item].kana}</span> ${f(x)}</button>`).join("")}</div>`
+      : '<p class="desc">Not enough answers yet: each kana needs 3 or more in the last 30 days.</p>';
+    const hasData = days.some(x => x.answers);
+
+    body.innerHTML = `
+      <div class="tiles">
+        ${tile("Streak", streak + (streak === 1 ? " day" : " days"), days[days.length - 1].answers ? "Practised today" : (streak ? "Practise today to keep it" : ""))}
+        ${tile("Days practised", practised, "in the last 30")}
+        ${tile("Strong kana", H.strong + K.strong, `of ${H.met + K.met} met`)}
+        ${tile("Until Japan", trip == null ? "–" : Math.max(trip, 0) + " days", trip == null ? "Set the trip date on the home page" : "")}
+      </div>
+      <div class="card"><h2>Kana covered</h2>${covBar("Hiragana", H)}${covBar("Katakana", K)}
+        <div class="legend" style="margin-top:8px"><span><i class="ls"></i>Strong</span><span><i class="lm"></i>Met</span><span><i></i>Not met yet</span></div></div>
+      ${hasData ? `
+      <div class="card"><h2>Answers per day</h2><div class="chart" id="c-days"></div></div>
+      <div class="card"><h2>Accuracy</h2><p class="desc" style="margin:0 0 4px">Share of answers right, on days you practised.</p><div class="chart" id="c-acc"></div></div>
+      <div class="card"><h2>Average answer time</h2><p class="desc" style="margin:0 0 4px">Lower is better. Under 3 seconds counts as quick.</p><div class="chart" id="c-speed"></div></div>
+      <details class="card ptable"><summary>Show the numbers as a table</summary><table>
+        <thead><tr><th>Day</th><th>Answers</th><th>Right</th><th>Accuracy</th><th>Avg time</th></tr></thead>
+        <tbody>${days.filter(x => x.answers).reverse().map(x => `<tr><td>${dlabel(x.day)}</td><td>${x.answers}</td><td>${x.correct}</td><td>${Math.round(100 * x.correct / x.answers)}%</td><td>${x.avg_ms ? secs(x.avg_ms) : "–"}</td></tr>`).join("")}</tbody>
+      </table></details>` : '<div class="card"><p class="desc">No practice in the last 30 days yet. Do a Today session and your charts appear here.</p></div>'}
+      <div class="card"><h2>Slowest kana</h2><p class="desc" style="margin:0 0 8px">Median time for right answers, last 30 days.</p>${pills(slowest, x => secs(+x.median_ms))}</div>
+      <div class="card"><h2>Least accurate</h2>${pills(shaky, x => Math.round(+x.accuracy) + "%")}</div>
+      ${mixupsHtml()}`;
+    wireSay(); wireMixups();
+    if (hasData) {
+      const pts = days.map((x, i) => ({ i, day: x.day, x }));
+      columnChart($("c-days"), pts, p => p.x.answers, p => [p.x.answers + " answers", dlabel(p.day) + (p.x.answers ? " · " + Math.round(100 * p.x.correct / p.x.answers) + "% right" : "")]);
+      const on = pts.filter(p => p.x.answers);
+      lineChart($("c-acc"), on, p => 100 * p.x.correct / p.x.answers, { max: 100, ticks: [0, 50, 100], fmt: v => Math.round(v) + "%",
+        tip: p => [Math.round(100 * p.x.correct / p.x.answers) + "% right", dlabel(p.day) + " · " + p.x.answers + " answers"] });
+      const sp = on.filter(p => p.x.avg_ms);
+      const smax = Math.max(4, Math.ceil(Math.max(...sp.map(p => p.x.avg_ms / 1000), 0)));
+      lineChart($("c-speed"), sp, p => p.x.avg_ms / 1000, { max: smax, ticks: [0, Math.round(smax / 2), smax], fmt: v => v.toFixed(1) + " s",
+        ref: { value: 3, label: "Quick: 3 s" }, tip: p => [secs(p.x.avg_ms), dlabel(p.day)] });
+    }
+  }
+  window.addEventListener("resize", () => { clearTimeout(drawProgress.t); drawProgress.t = setTimeout(() => { if ($("pbody")) drawProgress(); }, 150); });
+
+  // ---------- small SVG charts (single series, hover and keyboard tooltip) ----------
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function chartFrame(box, height) {
+    box.innerHTML = "";
+    const W = Math.max(240, box.clientWidth), Hh = height;
+    const svg = el("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, tabindex: 0, role: "img" }, box);
+    const tip = document.createElement("div"); tip.className = "ctip"; tip.hidden = true; box.appendChild(tip);
+    return { svg, tip, W, H: Hh, l: 34, r: 12, t: 12, b: 24 };
+  }
+  function grid(f, ticks, y, fmt) {
+    ticks.forEach(v => {
+      el("line", { x1: f.l, x2: f.W - f.r, y1: y(v), y2: y(v), class: "c-grid" }, f.svg);
+      el("text", { x: f.l - 6, y: y(v) + 4, class: "c-axis", "text-anchor": "end" }, f.svg).textContent = fmt(v);
+    });
+  }
+  function xLabels(f, x, n, first, last) {
+    el("text", { x: x(0), y: f.H - 6, class: "c-axis", "text-anchor": "start" }, f.svg).textContent = dlabel(first);
+    el("text", { x: x(n - 1), y: f.H - 6, class: "c-axis", "text-anchor": "end" }, f.svg).textContent = "Today";
+  }
+  function showTip(f, cx, cy, lines) {
+    f.tip.hidden = false; f.tip.textContent = "";
+    lines.forEach((t, i) => { const d = document.createElement("div"); d.className = i ? "ct2" : "ct1"; d.textContent = t; f.tip.appendChild(d); });
+    const w = f.tip.offsetWidth;
+    f.tip.style.left = Math.min(Math.max(0, cx - w / 2), f.W - w) + "px";
+    f.tip.style.top = Math.max(0, cy - f.tip.offsetHeight - 10) + "px";
+  }
+  function interact(f, count, show) {
+    let cur = -1;
+    const set = i => { cur = Math.max(0, Math.min(count - 1, i)); show(cur); };
+    const hide = () => { f.tip.hidden = true; f.svg.querySelectorAll(".hot").forEach(e => e.classList.remove("hot")); const c = f.svg.querySelector(".c-cross"); if (c) c.remove(); };
+    f.svg.addEventListener("pointerleave", hide);
+    f.svg.addEventListener("blur", hide);
+    f.svg.addEventListener("focus", () => set(count - 1));
+    f.svg.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); set(cur - 1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); set(cur + 1); }
+    });
+    return set;
+  }
+
+  function columnChart(box, pts, val, tipText) {
+    const f = chartFrame(box, 170), n = pts.length;
+    const max = Math.max(...pts.map(val), 1), top = max <= 10 ? 10 : Math.ceil(max / 20) * 20;
+    const ih = f.H - f.t - f.b, step = (f.W - f.l - f.r) / n, bw = Math.min(24, step - 2);
+    const x = i => f.l + i * step + (step - bw) / 2, y = v => f.t + ih - (v / top) * ih;
+    grid(f, [0, top / 2, top], y, v => String(Math.round(v)));
+    f.svg.setAttribute("aria-label", "Answers per day for the last 30 days. Use the arrow keys for each day.");
+    const bars = pts.map((p, i) => {
+      const v = val(p); if (!v) return null;
+      const bx = x(i), by = y(v), h = f.t + ih - by, r = Math.min(4, h, bw / 2);
+      return el("path", { class: "c-bar", d: `M${bx},${by + h}V${by + r}Q${bx},${by} ${bx + r},${by}H${bx + bw - r}Q${bx + bw},${by} ${bx + bw},${by + r}V${by + h}Z` }, f.svg);
+    });
+    xLabels(f, i => x(i) + bw / 2, n, pts[0].day);
+    const set = interact(f, n, i => {
+      f.svg.querySelectorAll(".hot").forEach(e => e.classList.remove("hot"));
+      if (bars[i]) bars[i].classList.add("hot");
+      const v = val(pts[i]);
+      showTip(f, x(i) + bw / 2, v ? y(v) : f.t + ih, tipText(pts[i]));
+    });
+    pts.forEach((p, i) => {
+      const hit = el("rect", { x: f.l + i * step, y: f.t, width: step, height: ih, fill: "transparent" }, f.svg);
+      hit.addEventListener("pointerenter", () => set(i));
+    });
+  }
+
+  function lineChart(box, pts, val, o) {
+    const f = chartFrame(box, 160);
+    const ih = f.H - f.t - f.b, xw = f.W - f.l - f.r - 30;   // room on the right for the end label
+    const x = i => f.l + (i / (PDAYS - 1)) * xw, y = v => f.t + ih - (Math.min(v, o.max) / o.max) * ih;
+    grid(f, o.ticks, y, o.fmt);
+    f.svg.setAttribute("aria-label", (box.id === "c-acc" ? "Accuracy" : "Average answer time") + " on practice days. Use the arrow keys for each day.");
+    if (o.ref) {
+      el("line", { x1: f.l, x2: f.l + xw, y1: y(o.ref.value), y2: y(o.ref.value), class: "c-ref" }, f.svg);
+      el("text", { x: f.l + xw, y: y(o.ref.value) - 5, class: "c-axis", "text-anchor": "end" }, f.svg).textContent = o.ref.label;
+    }
+    if (!pts.length) return;
+    if (pts.length > 1) el("path", { class: "c-line", d: pts.map((p, k) => (k ? "L" : "M") + x(p.i) + "," + y(val(p))).join("") }, f.svg);
+    const dots = pts.map(p => el("circle", { class: "c-dot", cx: x(p.i), cy: y(val(p)), r: 4 }, f.svg));
+    const last = pts[pts.length - 1];
+    el("text", { x: x(last.i) + 8, y: y(val(last)) + 4, class: "c-end" }, f.svg).textContent = o.fmt(val(last));
+    el("text", { x: f.l, y: f.H - 6, class: "c-axis" }, f.svg).textContent = dlabel(dkey(dayStart(Date.now()) - (PDAYS - 1) * DAY + 12 * 3600000));
+    el("text", { x: f.l + xw, y: f.H - 6, class: "c-axis", "text-anchor": "end" }, f.svg).textContent = "Today";
+    const set = interact(f, pts.length, k => {
+      let c = f.svg.querySelector(".c-cross");
+      if (!c) c = el("line", { class: "c-cross", y1: f.t, y2: f.t + ih }, f.svg);
+      c.setAttribute("x1", x(pts[k].i)); c.setAttribute("x2", x(pts[k].i));
+      dots.forEach((d, j) => d.classList.toggle("hot", j === k));
+      showTip(f, x(pts[k].i), y(val(pts[k])), o.tip(pts[k]));
+    });
+    f.svg.addEventListener("pointermove", e => {
+      const r = f.svg.getBoundingClientRect(), px = (e.clientX - r.left) * (f.W / r.width);
+      let best = 0; pts.forEach((p, k) => { if (Math.abs(x(p.i) - px) < Math.abs(x(pts[best].i) - px)) best = k; });
+      set(best);
+    });
+  }
+
   // ---------- summary for the home page ----------
   function summary(state) {
     const stats = (state && state.kana) || {};
@@ -930,6 +1129,6 @@
   window.KanaTrainer = {
     render, summary, presets: Object.keys(PRESETS),
     _test: { ITEMS, BY_ID, LOOK, options, collide, buildPool, WITEMS, tokenize, display, matchTyped, mutations, wordOptions,
-      todayPlan, todayQueue, schedule, PATH, setMixups, get PERSONAL() { return PERSONAL; } }
+      todayPlan, todayQueue, schedule, PATH, setMixups, level, get PERSONAL() { return PERSONAL; } }
   };
 })();

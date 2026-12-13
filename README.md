@@ -46,6 +46,14 @@ The **Today** card at the top of the trainer plans each session:
 
 Free practice, below the Today card, works as before, and its answers also count as reviews when a kana is due.
 
+### Strong kana
+
+A kana is **strong** once you've answered it right and quickly four times running: under 3 seconds (5 when typing), or for words 5 seconds (9 typing). Right but slow answers keep it shaky, because reading a sign needs to be quick. The chart colours and the home page count use this.
+
+### Progress
+
+**See your progress** on the Today card opens a page with your streak, days practised, strong kana and days until the trip; how much of each script you've met and made strong; answers per day, accuracy and average answer time over the last 30 days (hover or use the arrow keys for each day, or open the table); your slowest and least accurate kana; and your mix-ups. Signed in, it covers all your devices; otherwise this one.
+
 ### Your mix-ups
 
 Every answer is saved: what you were asked, what you picked or typed, and how long it took. Pairs you confuse (asked ね, answered れ) appear under **Your mix-ups**, are used first as wrong options, and **Drill your mix-ups** practises them in Reverse mode. With sync on, this covers all your devices.

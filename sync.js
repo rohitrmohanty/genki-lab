@@ -216,6 +216,47 @@
     }
   }
 
+  // Practice per day and per kana for the progress page.
+  // Signed in: practice_days and kana_stats views (all your devices) plus rounds not uploaded yet. Otherwise: this device's answers.
+  async function progressData() {
+    const DAYMS = 86400000, since = Date.now() - 60 * DAYMS;
+    const dkey = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+    const median = a => { if (!a.length) return 0; a = a.slice().sort((x, y) => x - y); const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+    if (user && client) {
+      try {
+        const [d, k] = await Promise.all([
+          client.from("practice_days").select("day,rounds,answers,correct,accuracy,avg_ms").gte("day", dkey(since)).order("day", { ascending: true }),
+          client.from("kana_stats").select("item,answers,accuracy,median_ms")
+        ]);
+        if (d.error) throw d.error;
+        if (k.error) throw k.error;
+        const days = {};
+        (d.data || []).forEach(r => { days[r.day] = { day: r.day, answers: +r.answers, correct: +r.correct, avg_ms: +r.avg_ms, w: +r.answers }; });
+        readQ().forEach(r => {   // rounds finished but not uploaded yet
+          const key = dkey(Date.parse(r.played_at)), x = days[key] || (days[key] = { day: key, answers: 0, correct: 0, avg_ms: 0, w: 0 });
+          x.avg_ms = (x.avg_ms * x.w + r.avg_ms * r.asked) / Math.max(1, x.w + r.asked); x.w += r.asked;
+          x.answers += r.asked; x.correct += r.correct;
+        });
+        return { source: "all", days: Object.values(days), kana: (k.data || []).map(r => ({ item: r.item, answers: +r.answers, accuracy: +r.accuracy, median_ms: +r.median_ms || 0 })) };
+      } catch (e) {}
+    }
+    const days = {}, kana = {}, month = Date.now() - 30 * DAYMS;
+    readA().forEach(a => {
+      const t = Date.parse(a.answered_at); if (!(t > since)) return;
+      const x = days[dkey(t)] || (days[dkey(t)] = { day: dkey(t), answers: 0, correct: 0, ms: 0 });
+      x.answers++; if (a.correct) x.correct++; x.ms += a.ms;
+      if (t > month) {
+        const s = kana[a.item] || (kana[a.item] = { item: a.item, answers: 0, correct: 0, times: [] });
+        s.answers++; if (a.correct) { s.correct++; s.times.push(a.ms); }
+      }
+    });
+    return {
+      source: "device",
+      days: Object.values(days).map(x => ({ day: x.day, answers: x.answers, correct: x.correct, avg_ms: Math.round(x.ms / x.answers) })),
+      kana: Object.values(kana).map(x => ({ item: x.item, answers: x.answers, accuracy: Math.round(1000 * x.correct / x.answers) / 10, median_ms: median(x.times) }))
+    };
+  }
+
   // Pairs you've mixed up in the last 60 days, most frequent first: [{ item, picked_item, times }].
   // Signed in: from the confusion_pairs view (all your devices) plus answers not uploaded yet. Otherwise: this device.
   async function confusions() {
@@ -282,7 +323,7 @@
   }
 
   window.Sync = {
-    init, changed, pull, logRound, confusions, signIn, signOut,
+    init, changed, pull, logRound, confusions, progressData, signIn, signOut,
     info: () => ({ status, message, lastSynced, email: user ? user.email : "", savedEmail: savedEmail(), queued: readQ().length,
       answersWaiting: readA().filter(a => !a.up).length }),
     _merge: merge
