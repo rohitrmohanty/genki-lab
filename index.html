@@ -291,6 +291,9 @@
   .sync-dot.warn { background: var(--warn); }
   .sync-dot.bad { background: var(--bad); }
   .sync-form { display: flex; gap: 8px; margin-top: 10px; }
+  .sync-form.col { flex-direction: column; }
+  .sync-btns { display: flex; gap: 8px; }
+  .sync-btns .sbtn { flex: 1; padding: 10px 14px; }
   .sync-form input { flex: 1; min-width: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; color: var(--text); font: 16px var(--sans); padding: 9px 10px; }
   .sbtn { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 700; font-size: 14px; white-space: nowrap; }
   .sbtn.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); font-weight: 600; }
@@ -439,7 +442,7 @@
     route(true);
   }
 
-  var syncStep = "email", syncErr = "", syncBusy = false;
+  var syncErr = "", syncBusy = false;
   function ago(t) {
     var s = Math.round((Date.now() - t) / 1000);
     if (s < 60) return "just now";
@@ -460,17 +463,12 @@
     } else if (i.status === "signedout") {
       h = head("warn", "Sign in to sync") + '</div>' +
         '<p class="sync-msg">' + esc(i.message || "Your progress is saved on this device. Sign in to keep it on every device.") + '</p>';
-      if (syncStep === "email") {
-        h += '<form class="sync-form" id="sync-email"><input type="email" id="sync-addr" autocomplete="email" placeholder="you@example.com" value="' + esc(i.savedEmail) + '" aria-label="Email">' +
-          '<button class="sbtn" ' + (syncBusy ? "disabled" : "") + '>' + (syncBusy ? "Sending…" : "Email me a sign-in link") + '</button></form>';
-      } else {
-        h += '<p class="sync-msg">Check ' + esc(i.savedEmail) + ' for an email from Supabase and tap <b>Sign in</b>. ' +
-          'It opens this page signed in, in whichever browser it opens in, so open it in the one you use for the tracker.</p>' +
-          '<p class="sync-msg">If your email has a 6-digit code instead, enter it here:</p>' +
-          '<form class="sync-form" id="sync-code"><input id="sync-otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="Code">' +
-          '<button class="sbtn" ' + (syncBusy ? "disabled" : "") + '>' + (syncBusy ? "Checking…" : "Sign in") + '</button></form>' +
-          '<p class="sync-msg"><button class="linkbtn" id="sync-back">Use a different email or send a new link</button></p>';
-      }
+      h += '<form class="sync-form col" id="sync-login">' +
+        '<input type="email" id="sync-addr" name="email" autocomplete="username" placeholder="Email" value="' + esc(i.savedEmail) + '" aria-label="Email">' +
+        '<input type="password" id="sync-pw" name="password" autocomplete="current-password" placeholder="Password" aria-label="Password">' +
+        '<div class="sync-btns"><button class="sbtn" ' + (syncBusy ? "disabled" : "") + '>' + (syncBusy ? "Signing in…" : "Sign in") + '</button>' +
+        '<button type="button" class="sbtn ghost" id="sync-new" ' + (syncBusy ? "disabled" : "") + '>Create account</button></div></form>' +
+        '<p class="sync-msg">First time on this project? Enter an email and a new password (8+ characters), then press Create account. Your browser or password manager can save it.</p>';
     } else {
       var label = { syncing: "Syncing…", synced: "Synced " + ago(i.lastSynced), offline: "Not synced right now", error: "Sync problem" }[i.status] || i.status;
       var dot = { synced: "ok", syncing: "ok", offline: "warn", error: "bad" }[i.status] || "";
@@ -481,29 +479,25 @@
     if (syncErr) h += '<p class="sync-msg bad">' + esc(syncErr) + '</p>';
     el.innerHTML = h;
 
-    var f1 = document.getElementById("sync-email"), f2 = document.getElementById("sync-code");
-    if (f1) f1.onsubmit = function (e) {
-      e.preventDefault();
-      var addr = document.getElementById("sync-addr").value;
+    var login = document.getElementById("sync-login");
+    var go = function (action) {
+      var email = document.getElementById("sync-addr").value, pw = document.getElementById("sync-pw").value;
       syncBusy = true; syncErr = ""; renderSync();
-      window.Sync.sendCode(addr)
-        .then(function () { syncStep = "code"; }, function (err) { syncErr = err.message; })
-        .then(function () { syncBusy = false; renderSync(); var o = document.getElementById("sync-otp"); if (o) o.focus(); });
-    };
-    if (f2) f2.onsubmit = function (e) {
-      e.preventDefault();
-      var code = document.getElementById("sync-otp").value;
-      syncBusy = true; syncErr = ""; renderSync();
-      window.Sync.verify(window.Sync.info().savedEmail, code)
-        .then(function () { syncStep = "email"; }, function (err) { syncErr = err.message; })
+      window.Sync[action](email, pw)
+        .then(function () {}, function (err) { syncErr = err.message; })
         .then(function () { syncBusy = false; renderSync(); });
     };
-    var back = document.getElementById("sync-back");
-    if (back) back.onclick = function () { syncStep = "email"; syncErr = ""; renderSync(); };
+    if (login) {
+      login.onsubmit = function (e) { e.preventDefault(); go("signIn"); };
+      document.getElementById("sync-new").onclick = function () {
+        document.getElementById("sync-pw").setAttribute("autocomplete", "new-password");
+        go("signUp");
+      };
+    }
     var now = document.getElementById("sync-now");
     if (now) now.onclick = function () { syncErr = ""; window.Sync.pull(); };
     var out = document.getElementById("sync-out");
-    if (out) out.onclick = function () { syncErr = ""; syncStep = "email"; window.Sync.signOut(); };
+    if (out) out.onclick = function () { syncErr = ""; window.Sync.signOut(); };
   }
 
   var syncHooks = {

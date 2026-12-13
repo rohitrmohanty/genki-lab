@@ -185,26 +185,34 @@
     writeQ(readQ().filter(r => !sent.has(r.client_id)));
   }
 
-  // ---------- signing in with an emailed code ----------
+  // ---------- signing in with email and password ----------
   function savedEmail() { try { return localStorage.getItem(EMAIL_KEY) || ""; } catch (e) { return ""; } }
 
-  async function sendCode(email) {
+  function check(email, password) {
     email = (email || "").trim();
     if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error("Enter your email address.");
+    if (!password) throw new Error("Enter your password.");
     try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
-    // The link brings you back to this page. Supabase only allows it if this address is the project's
-    // Site URL (or in its redirect list); otherwise it falls back to the Site URL.
-    const back = location.origin + location.pathname.replace(/index\.html$/, "");
-    const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: back } });
-    if (error) throw friendly(error);
+    return email;
   }
 
-  async function verify(email, code) {
-    const token = (code || "").replace(/\s+/g, "");
-    if (!/^\d{6,10}$/.test(token)) throw new Error("Enter the code from the email.");
-    const { data, error } = await client.auth.verifyOtp({ email: (email || "").trim(), token, type: "email" });
+  async function signIn(email, password) {
+    email = check(email, password);
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (error) throw friendly(error);
-    user = (data && (data.user || (data.session && data.session.user))) || user;
+    user = (data && data.user) || user;
+    await pull();
+  }
+
+  async function signUp(email, password) {
+    email = check(email, password);
+    if (password.length < 8) throw new Error("Use at least 8 characters for the password.");
+    const { data, error } = await client.auth.signUp({ email, password });
+    if (error) throw friendly(error);
+    // With "Confirm email" on, Supabase sends a link and gives no session until it is clicked.
+    if (!data || !data.session) throw new Error("Supabase wants to confirm this email before the first sign-in. " +
+      "Turn off Confirm email in Supabase (Authentication, Sign In / Providers, Email), then press Sign in.");
+    user = data.user || data.session.user;
     await pull();
   }
 
@@ -215,15 +223,13 @@
   }
 
   function friendly(e) {
-    const m = String((e && (e.code || "")) + " " + (e && (e.message || "")));
-    if ((e && e.status === 429) || /rate.?limit|over_email/i.test(m))
-      return new Error("Supabase's free email service sends only 2 sign-in emails an hour. Use the last link you got, or try again later.");
-    if (/not.?authori[sz]ed/i.test(m))
-      return new Error("Supabase's free email service only sends to the email on your Supabase account. Use that one.");
-    if (/signup|sign.?ups? not allowed/i.test(m))
-      return new Error("New sign-ups are turned off for this project. Use the email you set it up with.");
-    if (/expired|invalid|otp/i.test(m))
-      return new Error("That code didn't work. Check it, or ask for a new one.");
+    const code = (e && e.code) || "", m = String(code + " " + ((e && e.message) || ""));
+    if (/invalid_credentials|invalid login/i.test(m)) return new Error("That email and password don't match.");
+    if (/user_already_exists|already registered/i.test(m)) return new Error("That email already has an account. Press Sign in instead.");
+    if (/email_not_confirmed|not confirmed/i.test(m)) return new Error("This email isn't confirmed yet. Turn off Confirm email in Supabase (Authentication, Sign In / Providers, Email), then try again.");
+    if (/weak_password|password should/i.test(m)) return new Error("Supabase wants a stronger password: " + ((e && e.message) || "try a longer one") + ".");
+    if (/signup_disabled|sign.?ups? not allowed/i.test(m)) return new Error("New accounts are turned off for this project. Sign in with the account you made.");
+    if ((e && e.status === 429) || /rate.?limit/i.test(m)) return new Error("Too many tries for now. Wait a few minutes and try again.");
     return new Error((e && e.message) || "Something went wrong.");
   }
 
@@ -236,7 +242,7 @@
   }
 
   window.Sync = {
-    init, changed, pull, logRound, sendCode, verify, signOut,
+    init, changed, pull, logRound, signIn, signUp, signOut,
     info: () => ({ status, message, lastSynced, email: user ? user.email : "", savedEmail: savedEmail(), queued: readQ().length }),
     _merge: merge
   };

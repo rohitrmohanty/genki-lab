@@ -58,7 +58,7 @@ Progress is always saved in the browser you are using. With sync on, it is also 
 
 1. **Create a project.** Sign up at [supabase.com](https://supabase.com) with the email you want to sign in with, and create a free project. Any region near you is fine.
 2. **Create the tables.** The genki-lab project is connected to this repo through Supabase's GitHub integration, so every push to `main` applies new files in [`supabase/migrations`](supabase/migrations) to the database. The three there create `progress` (one row with your whole tracker), `rounds` (one row per trainer round) and a `practice_days` view, all locked so only you can read your rows. For a project without the integration, paste [`supabase/schema.sql`](supabase/schema.sql), the same thing in one file, into **SQL Editor** and press **Run**.
-3. **Point sign-in links at the site.** Open **Authentication → URL Configuration** and set **Site URL** to `https://rohitrmohanty.github.io/genki-lab/` (new projects start with `http://localhost:3000`, which can't work). Supabase's sign-in email has a **Sign in** link; it opens the tracker already signed in. Editing the email itself (for example, to send a 6-digit code instead) needs your own email server (custom SMTP); the page accepts a code too, if you ever set that up.
+3. **Allow password sign-in without email.** Open **Authentication → Sign In / Providers → Email** and turn off **Confirm email**, so a new account can sign in straight away. Sign-in is email and password; no emails are sent.
 4. **Copy two values.** In **Project Settings → API Keys**, copy the **Project URL** and the **publishable** key (older projects call it the **anon** key). Never use the **secret** or **service_role** key here.
 5. **Add them to the site.** Edit `skills.json` on GitHub and fill in `meta.sync`:
 
@@ -67,7 +67,7 @@ Progress is always saved in the browser you are using. With sync on, it is also 
    ```
 
    The publishable key is meant to be public. The row-level security in `schema.sql` is what keeps your data private.
-6. **Sign in on each device.** On the home page, enter your email and press **Email me a sign-in link**, then tap **Sign in** in the email. The link signs in whichever browser it opens in, so open it in the one you use for the tracker. Do this once per device and browser; it stays signed in.
+6. **Create your account, then sign in on each device.** On the home page, enter your email and a new password (8 or more characters) and press **Create account** once. On every other device and browser, enter the same email and password and press **Sign in**. It stays signed in, and your browser or password manager can save the password.
 7. **Lock it down.** Once your devices are signed in, open **Authentication → Sign In / Providers** and turn off **Allow new users to sign up**, so nobody else can create an account on your project.
 
 ### Database changes
@@ -76,7 +76,7 @@ The genki-lab project's tables were created by the files in `supabase/migrations
 
 ### Good to know
 
-- **Free email limits.** Without your own mail server, Supabase only emails addresses on your Supabase account, and only 2 sign-in emails an hour. That is plenty for one person.
+- **Forgotten password.** In Supabase, open **Authentication → Users**, find your account, and use its menu to send a password recovery email; or ask Claude to help reset it.
 - **Pausing.** Free projects pause after about a week with little activity. Studying keeps it awake, and the **Keep Supabase awake** GitHub Action also runs a tiny query every three days. If it does pause, open the dashboard and press **Resume project**; your data is kept. GitHub turns off scheduled Actions in a repo with no commits for 60 days and emails you first; re-enable it under the **Actions** tab.
 - **Offline.** Marks and trainer rounds are saved on the device and sync the next time it can reach Supabase. The sync card on the home page says if anything is waiting.
 - **Two devices.** Each station mark remembers when it last changed, so the newer change wins (an untick on your phone beats an older tick on your laptop). Each kana keeps whichever device has more answers for it. **Reset all** clears every signed-in device.
