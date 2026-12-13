@@ -466,9 +466,8 @@
       h += '<form class="sync-form col" id="sync-login">' +
         '<input type="email" id="sync-addr" name="email" autocomplete="username" placeholder="Email" value="' + esc(i.savedEmail) + '" aria-label="Email">' +
         '<input type="password" id="sync-pw" name="password" autocomplete="current-password" placeholder="Password" aria-label="Password">' +
-        '<div class="sync-btns"><button class="sbtn" ' + (syncBusy ? "disabled" : "") + '>' + (syncBusy ? "Signing in…" : "Sign in") + '</button>' +
-        '<button type="button" class="sbtn ghost" id="sync-new" ' + (syncBusy ? "disabled" : "") + '>Create account</button></div></form>' +
-        '<p class="sync-msg">First time on this project? Enter an email and a new password (8+ characters), then press Create account. Your browser or password manager can save it.</p>';
+        '<div class="sync-btns"><button class="sbtn" ' + (syncBusy ? "disabled" : "") + '>' + (syncBusy ? "Signing in…" : "Sign in") + '</button></div></form>' +
+        '<p class="sync-msg">Use the email and password from your Supabase project (Authentication, Users). Your browser or password manager can save them.</p>';
     } else {
       var label = { syncing: "Syncing…", synced: "Synced " + ago(i.lastSynced), offline: "Not synced right now", error: "Sync problem" }[i.status] || i.status;
       var dot = { synced: "ok", syncing: "ok", offline: "warn", error: "bad" }[i.status] || "";
@@ -487,13 +486,7 @@
         .then(function () {}, function (err) { syncErr = err.message; })
         .then(function () { syncBusy = false; renderSync(); });
     };
-    if (login) {
-      login.onsubmit = function (e) { e.preventDefault(); go("signIn"); };
-      document.getElementById("sync-new").onclick = function () {
-        document.getElementById("sync-pw").setAttribute("autocomplete", "new-password");
-        go("signUp");
-      };
-    }
+    if (login) login.onsubmit = function (e) { e.preventDefault(); go("signIn"); };
     var now = document.getElementById("sync-now");
     if (now) now.onclick = function () { syncErr = ""; window.Sync.pull(); };
     var out = document.getElementById("sync-out");

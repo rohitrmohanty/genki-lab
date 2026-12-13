@@ -204,18 +204,6 @@
     await pull();
   }
 
-  async function signUp(email, password) {
-    email = check(email, password);
-    if (password.length < 8) throw new Error("Use at least 8 characters for the password.");
-    const { data, error } = await client.auth.signUp({ email, password });
-    if (error) throw friendly(error);
-    // With "Confirm email" on, Supabase sends a link and gives no session until it is clicked.
-    if (!data || !data.session) throw new Error("Supabase wants to confirm this email before the first sign-in. " +
-      "Turn off Confirm email in Supabase (Authentication, Sign In / Providers, Email), then press Sign in.");
-    user = data.user || data.session.user;
-    await pull();
-  }
-
   async function signOut() {
     try { await client.auth.signOut(); } catch (e) {}
     user = null;
@@ -224,9 +212,9 @@
 
   function friendly(e) {
     const code = (e && e.code) || "", m = String(code + " " + ((e && e.message) || ""));
-    if (/invalid_credentials|invalid login/i.test(m)) return new Error("That email and password don't match.");
+    if (/invalid_credentials|invalid login/i.test(m)) return new Error("That email and password don't match the login in Supabase.");
     if (/user_already_exists|already registered/i.test(m)) return new Error("That email already has an account. Press Sign in instead.");
-    if (/email_not_confirmed|not confirmed/i.test(m)) return new Error("This email isn't confirmed yet. Turn off Confirm email in Supabase (Authentication, Sign In / Providers, Email), then try again.");
+    if (/email_not_confirmed|not confirmed/i.test(m)) return new Error("This login isn't confirmed. In Supabase, recreate it under Authentication, Users, with Auto Confirm User ticked.");
     if (/weak_password|password should/i.test(m)) return new Error("Supabase wants a stronger password: " + ((e && e.message) || "try a longer one") + ".");
     if (/signup_disabled|sign.?ups? not allowed/i.test(m)) return new Error("New accounts are turned off for this project. Sign in with the account you made.");
     if ((e && e.status === 429) || /rate.?limit/i.test(m)) return new Error("Too many tries for now. Wait a few minutes and try again.");
@@ -242,7 +230,7 @@
   }
 
   window.Sync = {
-    init, changed, pull, logRound, signIn, signUp, signOut,
+    init, changed, pull, logRound, signIn, signOut,
     info: () => ({ status, message, lastSynced, email: user ? user.email : "", savedEmail: savedEmail(), queued: readQ().length }),
     _merge: merge
   };

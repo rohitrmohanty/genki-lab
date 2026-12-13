@@ -58,7 +58,7 @@ Progress is always saved in the browser you are using. With sync on, it is also 
 
 1. **Create a project.** Sign up at [supabase.com](https://supabase.com) with the email you want to sign in with, and create a free project. Any region near you is fine.
 2. **Create the tables.** The genki-lab project is connected to this repo through Supabase's GitHub integration, so every push to `main` applies new files in [`supabase/migrations`](supabase/migrations) to the database. The three there create `progress` (one row with your whole tracker), `rounds` (one row per trainer round) and a `practice_days` view, all locked so only you can read your rows. For a project without the integration, paste [`supabase/schema.sql`](supabase/schema.sql), the same thing in one file, into **SQL Editor** and press **Run**.
-3. **Allow password sign-in without email.** Open **Authentication → Sign In / Providers → Email** and turn off **Confirm email**, so a new account can sign in straight away. Sign-in is email and password; no emails are sent.
+3. **Make your login.** Open **Authentication → Users**, press **Add user → Create new user**, enter your email and a password, tick **Auto Confirm User**, and create it. This is the only account; the site has no sign-up button.
 4. **Copy two values.** In **Project Settings → API Keys**, copy the **Project URL** and the **publishable** key (older projects call it the **anon** key). Never use the **secret** or **service_role** key here.
 5. **Add them to the site.** Edit `skills.json` on GitHub and fill in `meta.sync`:
 
@@ -67,8 +67,8 @@ Progress is always saved in the browser you are using. With sync on, it is also 
    ```
 
    The publishable key is meant to be public. The row-level security in `schema.sql` is what keeps your data private.
-6. **Create your account, then sign in on each device.** On the home page, enter your email and a new password (8 or more characters) and press **Create account** once. On every other device and browser, enter the same email and password and press **Sign in**. It stays signed in, and your browser or password manager can save the password.
-7. **Lock it down.** Once your devices are signed in, open **Authentication → Sign In / Providers** and turn off **Allow new users to sign up**, so nobody else can create an account on your project.
+6. **Sign in on each device.** On the home page, enter that email and password and press **Sign in**. It stays signed in, and your browser or password manager can save the password.
+7. **Lock it down.** Open **Authentication → Sign In / Providers** and turn off **Allow new users to sign up**, so nobody else can create an account on your project. Your own login keeps working.
 
 ### Database changes
 
