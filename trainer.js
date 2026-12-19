@@ -466,6 +466,16 @@
     return "on " + new Date(t).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
   }
 
+  // ---------- question direction in Mixed ----------
+  // About a third of questions are inverted (rōmaji → kana); kana that keep slipping or that you mix up are
+  // inverted more often, because picking between look-alikes is where they go wrong. A kana's very first
+  // question, and ぢ/づ (whose rōmaji matches じ/ず), are always kana → rōmaji.
+  function pickDir(s, t) {
+    const rec = ctx.state.kana[t.id];
+    if (!rec || !rec.n || isRare(t)) return "tap";
+    return Math.random() < (s.hard.has(t.id) ? 0.6 : 0.33) ? "rev" : "tap";
+  }
+
   // ---------- memory pictures (memory.js) ----------
   // A picture for each basic kana; dakuten, combinations and extended katakana are explained from their base.
   function memoFor(it) {
@@ -534,7 +544,7 @@
     app = el; ctx = c; session = null;
     const st = ctx.state;
     st.kana = st.kana || {};
-    st.trainer = Object.assign({ what: "chars", script: "h", mode: "tap", sets: ROWS.slice(), wsets: ["all"], len: 20, sound: true }, st.trainer || {});
+    st.trainer = Object.assign({ what: "chars", script: "h", mode: "tap", sets: ROWS.slice(), wsets: ["all"], len: 20, sound: true, todayDir: "mix" }, st.trainer || {});
     backTo = "#";
     if (!keyBound) { document.addEventListener("keydown", onKey); keyBound = true; }
     if (presetName === "progress") { ctx.save(); showProgress(); return; }
@@ -557,12 +567,14 @@
   const WMODE_DESC = {
     tap: "See the word, tap its rōmaji.",
     type: "See the word, type its rōmaji. Long vowels can be ou, oo or ō, and ー can be a doubled vowel or a hyphen.",
-    rev: "See the rōmaji and meaning, tap the right kana spelling."
+    rev: "See the rōmaji and meaning, tap the right kana spelling.",
+    mix: "A mix of both: read the word, or pick its spelling from the rōmaji."
   };
   const MODE_DESC = {
     tap: "See the kana, tap the rōmaji.",
     type: "See the kana, type the rōmaji. Accepts shi or si, tsu or tu, and so on.",
-    rev: "See the rōmaji, tap the kana. Best for telling look-alikes apart."
+    rev: "See the rōmaji, tap the kana. Best for telling look-alikes apart.",
+    mix: "A mix of both directions: read the kana, or pick the kana from the rōmaji. Kana you mix up are inverted more often."
   };
 
   function showSetup() {
@@ -589,7 +601,7 @@
         <div class="lbl">Practise</div>${seg("what", [["chars", "Characters"], ["words", "Words"]])}
         ${words ? '<p class="desc">Short words for the small っ, long vowels and small ゃゅょ. Wrong options differ by just one of these.</p>' : ""}
         <div class="lbl">Script</div>${seg("script", [["h", "ひらがな"], ["k", "カタカナ"], ["b", "Both"]])}
-        <div class="lbl">Mode</div>${seg("mode", [["tap", "Tap"], ["type", "Type"], ["rev", "Reverse"]])}
+        <div class="lbl">Mode</div>${seg("mode", [["tap", "Tap"], ["type", "Type"], ["rev", "Reverse"], ["mix", "Mixed"]])}
         <p class="desc">${(words ? WMODE_DESC : MODE_DESC)[c.mode] || ""}</p>
         ${words
           ? `<div class="lbl">Words</div>
@@ -634,7 +646,7 @@
       readiness(stats).slipping.forEach(id => [id].concat(LOOK[id] || [], PERSONAL[id] || []).forEach(x => {
         if (ids.indexOf(x) < 0 && stats[x] && stats[x].n) ids.push(x);
       }));
-      start(ids.map(id => BY_ID[id]));
+      start(ids.map(id => BY_ID[id]), { mode: cfg().todayDir || "mix" });
     };
     wireMixups();
     wireSay();
@@ -658,6 +670,8 @@
         gateHtml(p);
     }
     if (p.ready.slipping.length) h += `<button class="act undo" id="slipdrill">Drill the ${p.ready.slipping.length} that keep slipping</button>`;
+    h += `<div class="lbl" style="margin-top:14px">Direction</div>${seg("todayDir", [["mix", "Mixed"], ["tap", "Kana → rōmaji"], ["rev", "Rōmaji → kana"]])}` +
+      `<p class="desc">${{ mix: "Some questions show the kana, some the rōmaji; kana you keep mixing up are flipped more often.", tap: "Every question shows the kana: read it.", rev: "Every question shows the rōmaji: pick the kana." }[cfg().todayDir || "mix"]}</p>`;
     h += `<p class="desc">Met so far: hiragana ${p.met.h} of ${p.total.h}, katakana ${p.met.k} of ${p.total.k}. ` +
       '<a class="linkbtn" style="font-size:13px" href="#train/progress">See your progress →</a></p></div>';
     return h;
@@ -695,7 +709,7 @@
     const scripts = new Set(queue.map(id => id[0]));
     // Wrong options come from kana you've met (plus today's new ones), so they're ones you can tell apart.
     const optPool = PATH_IDS.filter(id => scripts.has(id[0]) && ((ctx.state.kana[id] || {}).n > 0 || plan.fresh.indexOf(id) >= 0)).map(id => BY_ID[id]);
-    const go = () => start(queue.filter((id, i) => queue.indexOf(id) === i).map(id => BY_ID[id]), { queue, today: true, optPool });
+    const go = () => start(queue.filter((id, i) => queue.indexOf(id) === i).map(id => BY_ID[id]), { queue, today: true, optPool, mode: cfg().todayDir || "mix" });
     if (!plan.fresh.length) { go(); return; }
     app.innerHTML = `
       <div class="bhead"><h1>New today <span class="jp">新しい</span></h1>
@@ -765,7 +779,10 @@
     if (!pool.length) return;
     session = {
       pool, custom, len: opts.queue ? 0 : cfg().len, asked: 0, right: 0, start: Date.now(), missed: {}, recent: [],
-      target: null, locked: false, mode: opts.mode || cfg().mode,
+      target: null, locked: false,
+      // Mixed: each question is either kana → rōmaji (tap) or rōmaji → kana (rev); see pickDir.
+      mixed: (opts.mode || cfg().mode) === "mix", mode: (opts.mode || cfg().mode) === "mix" ? "tap" : (opts.mode || cfg().mode), q: "tap", revCount: 0,
+      hard: new Set(readiness(ctx.state.kana).slipping.concat(Object.keys(PERSONAL))),
       queue: opts.queue ? opts.queue.slice() : null, today: !!opts.today, optPool: opts.optPool || pool, log: [],
       rid: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10),
       both: new Set(pool.map(p => p.script)).size > 1,
@@ -826,7 +843,7 @@
     }
     if (!t) {
       let pool = s.pool;
-      if (s.mode === "rev") { const p = pool.filter(i => !isRare(i)); if (p.length) pool = p; }
+      if (s.mode === "rev" && !s.mixed) { const p = pool.filter(i => !isRare(i)); if (p.length) pool = p; }
       t = pick(pool, s.recent, ctx.state.kana);
     }
     s.recent.push(t.id);
@@ -835,21 +852,24 @@
     s.target = t; s.locked = false;
 
     const p = $("qprompt");
-    p.textContent = s.mode === "rev" ? t.roma : t.kana;
-    p.className = "qprompt" + (s.mode === "rev" ? " roma" : "") + (s.words ? " word" : "");
-    $("qhint").textContent = s.words ? (s.mode === "rev" ? t.en : "")
-      : (s.mode === "rev" && s.both ? (t.script === "h" ? "in hiragana" : "in katakana") : "");
+    s.q = s.mixed ? pickDir(s, t) : s.mode;
+    p.textContent = s.q === "rev" ? t.roma : t.kana;
+    p.className = "qprompt" + (s.q === "rev" ? " roma" : "") + (s.words ? " word" : "");
+    const scriptHint = s.both ? (t.script === "h" ? " (hiragana)" : " (katakana)") : "";
+    $("qhint").textContent = s.words ? (s.q === "rev" ? t.en : "")
+      : s.mixed ? (s.q === "rev" ? "Which kana is this?" + scriptHint : "How do you read this?")
+      : (s.q === "rev" && s.both ? (t.script === "h" ? "in hiragana" : "in katakana") : "");
     $("qfb").textContent = ""; $("qfb").className = "qfb"; $("qmemo").innerHTML = "";
     $("qnext").hidden = true;
 
-    if (s.mode === "type") {
+    if (s.q === "type") {
       const inp = $("qin"); inp.value = ""; inp.focus();
     } else {
-      const opts = s.words ? wordOptions(t, s.mode) : options(t, s.optPool);
+      const opts = s.words ? wordOptions(t, s.q) : options(t, s.optPool);
       s.opts = opts;
       const box = $("qopts");
       box.innerHTML = opts.map((o, i) =>
-        `<button class="opt ${s.mode === "rev" ? "kana" : ""} ${s.words ? "w" : ""}" data-i="${i}">${s.mode === "rev" ? o.kana : o.roma}</button>`).join("");
+        `<button class="opt ${s.q === "rev" ? "kana" : ""} ${s.words ? "w" : ""}" data-i="${i}">${s.q === "rev" ? o.kana : o.roma}</button>`).join("");
       Array.from(box.children).forEach((b, i) => b.onclick = () => {
         if (s.locked) return;
         const o = opts[i], right = o.kana === t.kana;
@@ -858,7 +878,7 @@
           const k = opts.findIndex(x => x.kana === t.kana);
           if (k >= 0) box.children[k].classList.add("right");
         }
-        finish(right, s.mode === "rev" ? `${o.kana} (${o.roma})` : `${o.roma} (${o.kana})`, o.kana, o.id || (BY_ID["w:" + o.kana] ? "w:" + o.kana : null));
+        finish(right, s.q === "rev" ? `${o.kana} (${o.roma})` : `${o.roma} (${o.kana})`, o.kana, o.id || (BY_ID["w:" + o.kana] ? "w:" + o.kana : null));
       });
     }
     s.shownAt = Date.now();
@@ -869,7 +889,8 @@
     const s = session, t = s.target, now = Date.now(), ms = now - s.shownAt;
     s.locked = true; s.asked++;
     s.times.push({ id: t.id, ms, ok: correct });
-    s.log.push({ item: t.id, mode: s.mode, correct, picked: raw == null ? null : String(raw).slice(0, 40),
+    if (s.q === "rev") s.revCount++;
+    s.log.push({ item: t.id, mode: s.q, correct, picked: raw == null ? null : String(raw).slice(0, 40),
       picked_item: correct ? t.id : (pickedItem || null), ms, answered_at: new Date(now).toISOString() });
     if (correct) s.right++;
     else {
@@ -878,7 +899,7 @@
     }
     const stats = ctx.state.kana;
     const rec = stats[t.id] || (stats[t.id] = { h: "", n: 0 });
-    const quick = correct && !isSlow(t, s.mode, ms);
+    const quick = correct && !isSlow(t, s.q, ms);
     rec.h = (rec.h + (correct ? "1" : "0")).slice(-6); rec.n++; rec.t = now;
     rec.f = ((rec.f || "") + (quick ? "1" : "0")).slice(-4);
     if (!rec.first) rec.first = now;
@@ -953,7 +974,7 @@
     // Keep a record of the round (uploaded to the rounds table when sync is on).
     if (ctx.logRound && s.asked) ctx.logRound({
       client_id: s.rid,
-      what: s.words ? "words" : "chars", mode: s.mode, script: s.both ? "b" : s.pool[0].script,
+      what: s.words ? "words" : "chars", mode: s.mixed ? (s.revCount * 2 > s.asked ? "rev" : "tap") : s.mode, script: s.both ? "b" : s.pool[0].script,
       asked: s.asked, correct: s.right, seconds: secs, avg_ms: Math.round(avg * 1000),
       missed: missed.map(it => it.kana), slow: slow.map(it => it.kana)
     }, s.log);

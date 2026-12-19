@@ -29,7 +29,7 @@ The page follows your phone's light or dark setting.
 Open it from the home page, the Kana line, or the "Practise this in the trainer" button on a kana node (`#train`).
 
 - **Script:** hiragana, katakana or both.
-- **Mode:** Tap (see kana, tap rōmaji), Type (see kana, type rōmaji; accepts spellings like si, tu, hu, zya) or Reverse (see rōmaji, tap kana).
+- **Mode:** Tap (see kana, tap rōmaji), Type (see kana, type rōmaji; accepts spellings like si, tu, hu, zya), Reverse (see rōmaji, tap kana) or Mixed (Tap and Reverse questions mixed, as in Today).
 - **Characters:** pick basic rows one at a time, or add dakuten, combinations, extended katakana (ティ, ファ) or Look-alikes (さ/ち, シ/ツ, ソ/ン and others).
 
 Each character remembers its last six answers. The chart colours it strong (last four right), shaky or weak, and new and weak characters come up more often. A character you miss comes back three questions later in the same round. Wrong options come from the characters you chose to practise, look-alikes first, so you learn to tell them apart without being shown kana you have not met yet.
@@ -43,6 +43,7 @@ The **Today** card at the top of the trainer plans each session:
 - **Reviews.** Every kana you have met has a review date. Right and quick moves it further out (1, 3, 7, 16, 35, 75, then 150 days); right but slow (over 3 seconds) keeps the same gap, because reading should be quick; wrong brings it back today. Answering a kana before its review date doesn't move it, so repeating one ten times in a sitting counts as one review. Up to 25 reviews a session.
 - **New kana.** Introduced a row at a time in Genki order: hiragana あ, か, さ… then dakuten and combinations, then katakana. You see the new row first (tap to hear each one), and each comes up twice. New kana only come when the ones you know are holding up: at least 85% of your recent answers right (each kana's last four), no more than 3 kana slipping (two or more misses in their last four), and fewer than 8 still on their first review. No more than 10 new a day. While new kana wait, the Today card shows where you are and which kana keep slipping, with a button to drill them and their look-alikes.
 - **Missed** kana come back three questions later in the same session.
+- **Direction.** Today is **Mixed** by default: some questions show the kana (read it), some show the rōmaji (pick the kana from four look-alikes). About a third are flipped, and kana that keep slipping or that you mix up are flipped about 60% of the time, because choosing between look-alikes is where they go wrong. A kana's first question is never flipped. Switch to **Kana → rōmaji** or **Rōmaji → kana** on the Today card; the slipping drill follows the same switch.
 
 Free practice, below the Today card, works as before, and its answers also count as reviews when a kana is due.
 
