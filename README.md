@@ -41,10 +41,14 @@ After a round you see your average answer time (from the character appearing to 
 The **Today** card at the top of the trainer plans each session:
 
 - **Reviews.** Every kana you have met has a review date. Right and quick moves it further out (1, 3, 7, 16, 35, 75, then 150 days); right but slow (over 3 seconds) keeps the same gap, because reading should be quick; wrong brings it back today. Answering a kana before its review date doesn't move it, so repeating one ten times in a sitting counts as one review. Up to 25 reviews a session.
-- **New kana.** Introduced a row at a time in Genki order: hiragana あ, か, さ… then dakuten and combinations, then katakana. You see the new row first (tap to hear each one), and each comes up twice. No more than 10 new a day, and none while 8 or more are still being learned, so new ones wait until the last ones stick.
+- **New kana.** Introduced a row at a time in Genki order: hiragana あ, か, さ… then dakuten and combinations, then katakana. You see the new row first (tap to hear each one), and each comes up twice. New kana only come when the ones you know are holding up: at least 85% of your recent answers right (each kana's last four), no more than 3 kana slipping (two or more misses in their last four), and fewer than 8 still on their first review. No more than 10 new a day. While new kana wait, the Today card shows where you are and which kana keep slipping, with a button to drill them and their look-alikes.
 - **Missed** kana come back three questions later in the same session.
 
 Free practice, below the Today card, works as before, and its answers also count as reviews when a kana is due.
+
+### Memory pictures
+
+Every basic hiragana and katakana has a short memory picture in [`memory.js`](memory.js), written so look-alikes and same-row neighbours point at the stroke that tells them apart (く is a beak with nothing else, き a key with two bars, け a keg on a post). Dakuten, combinations and extended katakana are explained from their base kana. You see them on the New today screen, after a wrong answer (for the right kana and the one you picked), and when you tap a kana in the chart. Rewrite any that don't click: your own picture works better than anyone else's.
 
 ### Strong kana
 

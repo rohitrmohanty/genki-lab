@@ -289,8 +289,17 @@
   .today-n .kana { font-size: 20px; letter-spacing: .08em; }
   .mix { display: flex; flex-wrap: wrap; gap: 6px; }
   .mix .pill .kana { font-size: 18px; }
-  .kgrid.meet .cell { min-height: 84px; }
-  .kgrid.meet .cell b { font-size: 40px; }
+  .meet { padding: 6px 12px; }
+  .meet-row { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 2px; }
+  .meet-row:last-child { border-bottom: 0; }
+  .meet-row b { font: 500 44px/1 var(--sans); min-width: 52px; text-align: center; }
+  .meet-row .mr { display: block; font-weight: 700; font-size: 15px; }
+  .meet-row .mm { display: block; font-size: 14px; color: var(--muted); line-height: 1.4; }
+  .qmemo { text-align: left; font-size: 14px; line-height: 1.45; color: var(--muted); margin-top: 8px; }
+  .qmemo div { margin-top: 6px; }
+  .qmemo .kana { font-size: 20px; color: var(--text); margin-right: 6px; vertical-align: -2px; }
+  .chart-memo { margin: 0 0 8px; min-height: 0; }
+  .kana.slip { font-size: 18px; color: var(--text); letter-spacing: .1em; }
 
   /* ---------- progress page ---------- */
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
@@ -350,6 +359,7 @@
 <div class="overlay" id="overlay"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 
+<script src="memory.js"></script>
 <script src="trainer.js"></script>
 <script src="sync.js"></script>
 <script>

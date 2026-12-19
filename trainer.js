@@ -403,6 +403,23 @@
   const NEW_PER_DAY = 10;      // at most this many new kana a day
   const MAX_LEARNING = 8;      // no new kana while this many are still being learned (not yet past their first review)
   const MAX_REVIEWS = 25;      // reviews in one Today session; the rest wait for the next one
+  const GATE_ACC = 0.85;       // new kana only when at least this share of recent answers on known kana are right
+  const GATE_SLIPPING = 3;     // ...and no more than this many known kana keep slipping (2+ misses in their last 4)
+
+  // How well the kana you've met are holding up, from each one's last four answers.
+  function readiness(stats) {
+    let right = 0, total = 0;
+    const slipping = [];
+    PATH_IDS.forEach(id => {
+      const r = stats[id];
+      if (!r || !r.n) return;
+      const h = (r.h || "").slice(-4);
+      const ones = h.split("").filter(c => c === "1").length;
+      right += ones; total += h.length;
+      if (h.length - ones >= 2) slipping.push(id);
+    });
+    return { acc: total ? right / total : 1, slipping };
+  }
 
   function todayPlan(state) {
     const stats = (state && state.kana) || {}, now = Date.now(), today = dayStart(now);
@@ -412,9 +429,11 @@
     const learning = PATH_IDS.filter(id => met(id) && !(stats[id].iv >= 1)).length;
     const newToday = PATH_IDS.filter(id => met(id) && (stats[id].first || 0) >= today).length;
     const unmet = PATH_IDS.some(id => !met(id));
+    const ready = readiness(stats);
     let fresh = [], blocked = "";
     if (unmet) {
       if (learning >= MAX_LEARNING) blocked = "learning";
+      else if (ready.acc < GATE_ACC || ready.slipping.length > GATE_SLIPPING) blocked = "accuracy";
       else if (newToday >= NEW_PER_DAY) blocked = "daily";
       else fresh = PATH.find(g => g.ids.some(id => !met(id))).ids.filter(id => !met(id)).slice(0, NEW_PER_DAY - newToday);
     }
@@ -422,7 +441,7 @@
     const nextDue = later[0] || 0;
     const count = (sc, f) => PATH_IDS.filter(id => id[0] === sc && f(id)).length;
     return {
-      due: due.slice(0, MAX_REVIEWS), dueTotal: due.length, fresh, blocked, learning,
+      due: due.slice(0, MAX_REVIEWS), dueTotal: due.length, fresh, blocked, learning, ready,
       nextDue, nextDueCount: later.filter(t => dayStart(t) === dayStart(nextDue)).length,
       met: { h: count("h", met), k: count("k", met) }, total: { h: count("h", () => true), k: count("k", () => true) }
     };
@@ -446,6 +465,27 @@
     if (d === dayStart(today + DAY + 3600000)) return "tomorrow";
     return "on " + new Date(t).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
   }
+
+  // ---------- memory pictures (memory.js) ----------
+  // A picture for each basic kana; dakuten, combinations and extended katakana are explained from their base.
+  function memoFor(it) {
+    if (!it || it.word) return "";
+    const M = window.KANA_MEMORY || {};
+    if (M[it.kana]) return M[it.kana];
+    const ch = Array.from(it.kana);
+    if (ch.length === 2) {
+      const base = BY_ID[it.script + ":" + ch[0]];
+      return `${ch[0]} (${base ? base.roma : ""}) plus a small ${ch[1]}, said as one beat: ${it.roma}.`;
+    }
+    const d = it.kana.normalize("NFD");
+    if (d.length === 2) {
+      const base = d[0], b = BY_ID[it.script + ":" + base];
+      const mark = d.charCodeAt(1) === 0x309A ? "the small circle" : "the two dots";
+      return `${base} (${b ? b.roma : ""}) with ${mark} becomes ${it.roma}.` + (M[base] ? " " + M[base] : "");
+    }
+    return "";
+  }
+  const memoLine = it => { const m = memoFor(it); return m ? `<div><span class="kana">${it.kana}</span> ${esc(m)}</div>` : ""; };
 
   // ---------- your own mix-ups ----------
   // Pairs you have confused (asked ね, answered れ), from your answer history. They become wrong options
@@ -588,6 +628,14 @@
     if ($("snd")) $("snd").onchange = e => { c.sound = e.target.checked; ctx.save(); };
     $("start").onclick = () => start();
     if ($("today")) $("today").onclick = startToday;
+    if ($("slipdrill")) $("slipdrill").onclick = () => {
+      // The slipping kana plus their look-alikes you've met, so you practise telling them apart.
+      const stats = ctx.state.kana, ids = [];
+      readiness(stats).slipping.forEach(id => [id].concat(LOOK[id] || [], PERSONAL[id] || []).forEach(x => {
+        if (ids.indexOf(x) < 0 && stats[x] && stats[x].n) ids.push(x);
+      }));
+      start(ids.map(id => BY_ID[id]));
+    };
     wireMixups();
     wireSay();
   }
@@ -602,14 +650,26 @@
       if (p.dueTotal > p.due.length) h += `<p class="desc">${p.dueTotal - p.due.length} more reviews wait for your next session.</p>`;
       if (p.blocked === "learning") h += `<p class="desc">New kana wait until the ones you're learning stick (${p.learning} still learning).</p>`;
       if (p.blocked === "daily") h += `<p class="desc">That's ${NEW_PER_DAY} new kana for today. More tomorrow.</p>`;
+      h += gateHtml(p);
       h += '<button class="act" id="today">Start today\'s practice</button>';
     } else {
       h += '<div class="today-n">All caught up</div>' +
-        `<p class="desc">${p.nextDue ? `Next review ${whenText(p.nextDue)}: ${p.nextDueCount} kana. ` : ""}${p.blocked === "daily" ? "More new kana tomorrow." : ""}</p>`;
+        `<p class="desc">${p.nextDue ? `Next review ${whenText(p.nextDue)}: ${p.nextDueCount} kana. ` : ""}${p.blocked === "daily" ? "More new kana tomorrow." : ""}</p>` +
+        gateHtml(p);
     }
+    if (p.ready.slipping.length) h += `<button class="act undo" id="slipdrill">Drill the ${p.ready.slipping.length} that keep slipping</button>`;
     h += `<p class="desc">Met so far: hiragana ${p.met.h} of ${p.total.h}, katakana ${p.met.k} of ${p.total.k}. ` +
       '<a class="linkbtn" style="font-size:13px" href="#train/progress">See your progress →</a></p></div>';
     return h;
+  }
+
+  // Why new kana are waiting, and which ones to fix first.
+  function gateHtml(p) {
+    if (p.blocked !== "accuracy") return "";
+    const pct = Math.round(p.ready.acc * 100), n = p.ready.slipping.length;
+    return `<p class="desc">New kana wait until you're getting ${Math.round(GATE_ACC * 100)}% of recent answers right on the kana you know ` +
+      `(you're at ${pct}%) and no more than ${GATE_SLIPPING} keep slipping (${n} now).</p>` +
+      (n ? `<p class="desc">Keep slipping: <span class="kana slip">${p.ready.slipping.map(id => BY_ID[id].kana).join(" ")}</span></p>` : "");
   }
 
   function mixupsHtml() {
@@ -639,10 +699,11 @@
     if (!plan.fresh.length) { go(); return; }
     app.innerHTML = `
       <div class="bhead"><h1>New today <span class="jp">新しい</span></h1>
-      <p class="why">Say each one out loud${canSpeak ? " (tap to hear it)" : ""}, then start. They'll come up twice in today's practice.</p></div>
-      <div class="card"><div class="kgrid meet" style="grid-template-columns:repeat(${Math.min(plan.fresh.length, 5)},1fr)">` +
-      plan.fresh.map(id => `<button class="cell" data-say="${BY_ID[id].kana}"><b>${BY_ID[id].kana}</b><small>${BY_ID[id].roma}</small></button>`).join("") +
-      `</div></div><button class="act" id="meetgo">Start · ${queue.length} questions</button>
+      <p class="why">Read each picture and say the kana out loud${canSpeak ? " (tap to hear it)" : ""}, then start. They'll come up twice in today's practice.</p></div>
+      <div class="card meet">` +
+      plan.fresh.map(id => { const it = BY_ID[id]; return `<button class="meet-row" data-say="${it.kana}"><b>${it.kana}</b>` +
+        `<span><span class="mr">${it.roma}</span><span class="mm">${esc(memoFor(it))}</span></span></button>`; }).join("") +
+      `</div><button class="act" id="meetgo">Start · ${queue.length} questions</button>
       <button class="act undo" id="meetback">Back</button>`;
     wireSay();
     $("meetgo").onclick = go;
@@ -672,14 +733,15 @@
     let h = '<div class="legend"><span><i class="strong"></i>Strong</span><span><i class="shaky"></i>Shaky</span>' +
       '<span><i class="weak"></i>Weak</span><span><i></i>Not tried</span></div>' +
       '<p class="desc" style="margin:0 0 6px">Strong means right and quick four times running (under 3 seconds, or 5 when typing).' +
-      (canSpeak ? " Tap a character to hear it." : "") + '</p>';
+      " Tap a character for its memory picture" + (canSpeak ? " and to hear it." : ".") + '</p>' +
+      '<div class="qmemo chart-memo" id="memo" aria-live="polite"></div>';
     scripts.forEach(s => {
       if (scripts.length > 1) h += `<div class="lbl">${s === "h" ? "Hiragana" : "Katakana"}</div>`;
       LAYOUT[s].forEach(block => {
         h += `<div class="sec-t">${block.sec.title}</div><div class="kgrid" style="grid-template-columns:repeat(${block.sec.cols},1fr)">`;
         block.rows.forEach(row => row.forEach(it => {
           h += it
-            ? `<button class="cell ${level(stats[it.id])}" data-say="${it.kana}"><b>${it.kana}</b><small>${it.roma}</small></button>`
+            ? `<button class="cell ${level(stats[it.id])}" data-say="${it.kana}" data-id="${it.id}"><b>${it.kana}</b><small>${it.roma}</small></button>`
             : '<span class="cell blank"></span>';
         }));
         h += "</div>";
@@ -689,7 +751,11 @@
   }
 
   function wireSay() {
-    app.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say));
+    app.querySelectorAll("[data-say]").forEach(b => b.onclick = () => {
+      speak(b.dataset.say);
+      const m = $("memo");
+      if (m && b.dataset.id) m.innerHTML = memoLine(BY_ID[b.dataset.id]);
+    });
   }
 
   // ---------- quiz ----------
@@ -718,6 +784,7 @@
           ? '<form id="qform" autocomplete="off"><input id="qin" type="text" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Rōmaji"><button type="submit">Check</button></form>'
           : '<div id="qopts" class="qopts"></div>'}
         <div id="qfb" class="qfb"></div>
+        <div id="qmemo" class="qmemo"></div>
         <button id="qnext" class="act" hidden>Next</button>
       </div>`;
     $("qend").onclick = () => { if (session && session.asked) showResults(); else showSetup(); };
@@ -772,7 +839,7 @@
     p.className = "qprompt" + (s.mode === "rev" ? " roma" : "") + (s.words ? " word" : "");
     $("qhint").textContent = s.words ? (s.mode === "rev" ? t.en : "")
       : (s.mode === "rev" && s.both ? (t.script === "h" ? "in hiragana" : "in katakana") : "");
-    $("qfb").textContent = ""; $("qfb").className = "qfb";
+    $("qfb").textContent = ""; $("qfb").className = "qfb"; $("qmemo").innerHTML = "";
     $("qnext").hidden = true;
 
     if (s.mode === "type") {
@@ -826,6 +893,9 @@
       setTimeout(() => { if (session === s && s.target === t && s.locked) next(); }, s.words ? 1100 : (s.mode === "type" ? 450 : 650));
     } else {
       fb.textContent = `✗ ${t.kana} is ${t.roma}${meaning}. You picked ${picked}.`; fb.className = "qfb bad";
+      // Show the memory picture for the right kana, and for the one picked by mistake, to tell them apart.
+      const other = pickedItem && pickedItem !== t.id ? BY_ID[pickedItem] : null;
+      $("qmemo").innerHTML = memoLine(t) + (other ? memoLine(other) : "");
       $("qnext").hidden = false;
       if (s.mode !== "type") $("qnext").focus({ preventScroll: true });
     }
@@ -1129,6 +1199,6 @@
   window.KanaTrainer = {
     render, summary, presets: Object.keys(PRESETS),
     _test: { ITEMS, BY_ID, LOOK, options, collide, buildPool, WITEMS, tokenize, display, matchTyped, mutations, wordOptions,
-      todayPlan, todayQueue, schedule, PATH, setMixups, level, get PERSONAL() { return PERSONAL; } }
+      todayPlan, todayQueue, schedule, PATH, setMixups, level, memoFor, readiness, get PERSONAL() { return PERSONAL; } }
   };
 })();
